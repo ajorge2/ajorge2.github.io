@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try it on your company</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1b1f24,#e8eaed);--mut:light-dark(#5f6670,#a3a9b1);--line:light-dark(#e3e6ea,#2c3036);--soft:light-dark(#f6f7f9,#1d2024);--ok:light-dark(#0b6b3a,#5fd39a);--warn:light-dark(#9a5b00,#f0c060);--acc:light-dark(#2457d6,#7ea2ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:640px;margin:0 auto;padding:48px 20px}h1{font-size:26px;line-height:1.25;margin:0 0 8px}p.sub{color:var(--mut);margin:0 0 24px}
+form{display:flex;gap:8px}input{flex:1;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:11px 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}button:disabled{opacity:.5}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px}.f{font-size:13px;color:var(--mut)}.v{font-size:22px;font-weight:650;margin:2px 0 6px}
+.s{font-weight:600;font-size:14px}.s.ok{color:var(--ok)}.s.warn{color:var(--warn)}.s.mut{color:var(--mut)}
+blockquote{margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--line);background:var(--soft);font-size:14px}a{color:var(--acc)}.src{font-size:13px}
+.err{color:var(--warn);margin-top:14px}.dots::after{content:"";animation:d 1.2s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style></head><body><div class="w">
+<h1>Try it on your company.</h1>
+<p class="sub">Type a website. It looks up the company's funding stage and CRM on the web, then checks that each quote it cites is really on the page and really says that.</p>
+<form id="f"><input id="u" placeholder="monaco.com" aria-label="Company website" required autofocus><button id="b">Look up</button></form>
+<div id="out"></div>
+</div>
+<script>window.API_BASE = "https://http--monaco-demo--xg2qtxqn8v9t.code.run";</script>
+<script>
+const API = window.API_BASE || "";
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let timer;
+const WHY = c => !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on the page it cites" : !c.mentions_company ? "the page doesn't name the company" : !c.supports ? "the quote doesn't say this" : "";
+function card(f, name) {
+  const d = el("div", "card"); d.append(el("div", "f", f.field));
+  if (f.status !== "completed") { d.append(el("div", "v dots", "Looking")); return d; }
+  if (f.outcome === "failed") { d.append(el("div", "v", "Couldn't finish"), el("div", "s mut", "A model call failed. Try again.")); return d; }
+  const v = f.value || {}, cs = v.citations || [];
+  if (!v.value) { d.append(el("div", "v", "Not found"), el("div", "s mut", "No public page stated it, so it left the field blank instead of guessing.")); return d; }
+  d.append(el("div", "v", v.value));
+  const good = cs.find(c => c.supports), bad = cs.find(c => !c.supports);
+  if (v.state === "checked" && good) {
+    d.append(el("div", "s ok", "Source checked: the quote is on the page and says this."));
+    d.append(el("blockquote", null, good.quote));
+  } else {
+    d.append(el("div", "s warn", bad ? `Flagged: ${WHY(bad)}.` : "Flagged: no source backs this."));
+    if (bad) d.append(el("blockquote", null, bad.quote));
+  }
+  const c = good || bad; if (c && /^https?:\/\//.test(c.url)) { const a = el("a", "src", "Open " + (c.domain || "source")); a.href = c.url; a.target = "_blank"; a.rel = "noopener"; d.append(a); }
+  return d;
+}
+async function poll(id) {
+  const r = await fetch(API + "/try/" + id).then(r => r.json());
+  const o = $("out"); o.replaceChildren(...r.fields.map(f => card(f, r.name)));
+  if (r.fields.some(f => f.status !== "completed")) {
+    if (Date.now() - started > 180000) { $("out").append(el("p", "err", "This is taking too long. Try again, or try another website.")); $("b").disabled = false; return; }
+    timer = setTimeout(() => poll(id), 1500);
+  } else $("b").disabled = false;
+}
+let started = 0;
+$("f").onsubmit = async e => {
+  started = Date.now();
+  e.preventDefault(); clearTimeout(timer); $("b").disabled = true; $("out").replaceChildren();
+  const r = await fetch(API + "/try/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({website: $("u").value})});
+  const j = await r.json();
+  if (!r.ok) { $("out").append(el("p", "err", typeof j.detail === "string" ? j.detail : "That didn't work. Try a website like ramp.com.")); $("b").disabled = false; return; }
+  poll(j.account_id);
+};
+</script></body></html>
