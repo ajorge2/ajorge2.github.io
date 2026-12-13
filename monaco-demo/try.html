@@ -22,7 +22,20 @@ blockquote{margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--line);
 const API = window.API_BASE || "";
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 let timer;
-const WHY = c => !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on the page it cites" : !c.mentions_company ? "the page doesn't name the company" : !c.supports ? "the quote doesn't say this" : "";
+const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on the page it cites" : !c.mentions_company ? "the page doesn't name the company" : "the quote doesn't say this";
+// the furthest-checked citation that failed, so the reason matches the backend's (state-machine.md, S_CARD)
+const RANK = c => c.check_error ? 3 : c.on_page ? 2 : c.read ? 1 : 0;
+const worst = cs => cs.filter(c => !c.supports).sort((a, b) => RANK(b) - RANK(a))[0];
+const TIMEOUT = window.TRY_TIMEOUT_MS || 180000;
+const LOST = "Lost the connection to the demo. Try again in a moment.";
+async function getJSON(url, opts) {   // any network error, non-OK status or non-JSON body is one outcome (O10) unless it carries a message
+  let r; try { r = await fetch(url, opts); } catch { return { lost: true }; }
+  let j = null; try { j = await r.json(); } catch {}
+  if (r.ok && j) return { j };
+  if (j && typeof j.detail === "string" && r.status !== 404) return { msg: j.detail };
+  return { lost: true };
+}
+function stop(msg) { $("out").append(el("p", "err", msg)); $("b").disabled = false; }
 function card(f, name) {
   const d = el("div", "card"); d.append(el("div", "f", f.field));
   if (f.status !== "completed") { d.append(el("div", "v dots", "Looking")); return d; }
@@ -30,7 +43,7 @@ function card(f, name) {
   const v = f.value || {}, cs = v.citations || [];
   if (!v.value) { d.append(el("div", "v", "Not found"), el("div", "s mut", "No public page stated it, so it left the field blank instead of guessing.")); return d; }
   d.append(el("div", "v", v.value));
-  const good = cs.find(c => c.supports), bad = cs.find(c => !c.supports);
+  const good = cs.find(c => c.supports), bad = worst(cs);
   if (v.state === "checked" && good) {
     d.append(el("div", "s ok", "Source checked: the quote is on the page and says this."));
     d.append(el("blockquote", null, good.quote));
@@ -42,10 +55,12 @@ function card(f, name) {
   return d;
 }
 async function poll(id) {
-  const r = await fetch(API + "/try/" + id).then(r => r.json());
+  const g = await getJSON(API + "/try/" + id);
+  if (!g.j) return stop(g.msg || LOST);
+  const r = g.j;
   const o = $("out"); o.replaceChildren(...r.fields.map(f => card(f, r.name)));
   if (r.fields.some(f => f.status !== "completed")) {
-    if (Date.now() - started > 180000) { $("out").append(el("p", "err", "This is taking too long. Try again, or try another website.")); $("b").disabled = false; return; }
+    if (Date.now() - started > TIMEOUT) return stop("This is taking too long. Try again, or try another website.");
     timer = setTimeout(() => poll(id), 1500);
   } else $("b").disabled = false;
 }
@@ -53,9 +68,8 @@ let started = 0;
 $("f").onsubmit = async e => {
   started = Date.now();
   e.preventDefault(); clearTimeout(timer); $("b").disabled = true; $("out").replaceChildren();
-  const r = await fetch(API + "/try/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({website: $("u").value})});
-  const j = await r.json();
-  if (!r.ok) { $("out").append(el("p", "err", typeof j.detail === "string" ? j.detail : "That didn't work. Try a website like ramp.com.")); $("b").disabled = false; return; }
-  poll(j.account_id);
+  const g = await getJSON(API + "/try/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({website: $("u").value})});
+  if (!g.j) return stop(g.msg || LOST);
+  poll(g.j.account_id);
 };
 </script></body></html>
