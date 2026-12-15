@@ -26,6 +26,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .btn{font:600 17px/1 var(--sans);color:var(--paper);background:var(--acc);padding:11px 18px;border:2px solid var(--acc);border-radius:0;cursor:pointer}   /* runs-v14: flat, no offset outline (look judges, taste/A5.png) */
 .btn:hover{background:#1733b0;border-color:#1733b0}
 .btn:disabled{opacity:.7;cursor:progress}.btn:focus-visible{outline-color:var(--ink)}
+/* D-csv: the second action on the search row, set as the tearsheet's own "Show more articles" (E-ft-tearsheet: hairline box, small type) and kept at the far edge as OWID keeps Download (E-owid-table; V-LAY-17, P-primary-button-emphasis) */
+.csv{font:600 15px/1 var(--sans);color:var(--ink);background:none;margin-left:auto;padding:9px 13px;border:1px solid var(--ink);border-radius:0;white-space:nowrap;cursor:pointer}.csv[hidden]{display:none}
+.csv:hover{background:var(--band)}.csv:active{background:var(--ink);color:var(--paper)}
 .tick{position:sticky;top:0;z-index:3;margin:8px 0 0;padding:8px 0;background:var(--paper);font-size:15px;color:var(--mut)}   /* UX v6 p07/p04: the progress line stays in view while fields land */
 .meter{display:flex;gap:3px;margin-top:6px;max-width:460px}.meter i{flex:1;height:5px;background:rgba(35,37,58,.14)}.meter i.on{background:var(--ink)}
 /* Andrew 2026-12-15: a small loading ring in its own space under the strip, for as long as a request runs. The strip carries the progress (V-INT-09);
@@ -290,13 +293,16 @@ dialog.dw::backdrop{background:rgba(35,37,58,.35)}
 tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
 @media(max-width:960px){.take{grid-template-columns:minmax(0,1fr)}.ans p:not(.do){font-size:52px}
   .ws{grid-template-columns:minmax(0,1fr);grid-template-areas:"reads" "fx" "company" "more" "team" "log";grid-template-rows:none}.ws>.team{margin-top:36px}}
+/* D-csv: the field leaves room for both buttons whether or not the second one shows, so the row never wraps or moves when it appears */
+@media(min-width:641px) and (max-width:960px){.look input{flex-basis:min(460px,100% - 420px)}}
+@media(min-width:641px) and (max-width:760px){.look label{flex-basis:100%}.look input{flex-basis:min(460px,100% - 280px)}}
 @media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}.cl>.hl.half{grid-column:1}
   .ws .p.reads{grid-template-columns:minmax(0,1fr)}.p.reads>.ph,.cl{grid-column:1;grid-row:auto}}
 @media(max-width:640px){:root{--sec:48px}
   /* UX v7 p01: large gaps shrink, small ones stay (V-LAY-05); the figures open the facts, the answer and the read stay with the name */
   .ws{grid-template-areas:"reads" "fx" "low" "company" "more" "team" "log"}.low{grid-area:low;margin:0 0 28px}.low .strip{margin:0;padding:0;border:0}
   .strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
-  .look{gap:8px 12px;padding:14px 0 14px}.look label{flex-basis:100%}.look input{flex:1 1 0}.look .what{margin:2px 0 0}.hd{padding:16px 16px 18px;margin:12px 0 var(--sec)}.hd h1{font-size:24px}.hd .t{top:16px;right:16px}
+  .look{gap:8px 12px;padding:14px 0 14px}.look label{flex-basis:100%}.look input{flex:1 1 calc(100% - 160px)}.csv{min-height:44px}.look .what{margin:2px 0 0}.hd{padding:16px 16px 18px;margin:12px 0 var(--sec)}.hd h1{font-size:24px}.hd .t{top:16px;right:16px}
   .take{gap:16px;margin-top:22px}.ans p:not(.do){font-size:40px}.ans .do{font-size:24px}.mast b{font-size:20px}
   .hl .pt{font-size:26px}.reads.poor .hl .pt{font-size:21px}.hl .kpi{margin-right:140px;line-height:1.3;padding:3px 0}.cx,.hl>.xr{margin-left:16px}
   .cx .act,.ws>.p>.fd{grid-template-columns:7em minmax(0,1fr);column-gap:12px}.cx .act{margin-left:-16px;padding:14px 14px 16px}
@@ -304,7 +310,7 @@ tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
 </style></head><body>
 <header class="mast"><div class="in"><b>Account briefs for sales reps</b></div></header>
 <main class="w">
-<form id="f" class="look"><label for="u">Company website</label><input id="u" placeholder="monaco.com" autocomplete="off" required aria-describedby="uh"><button id="b" class="btn">Look up</button><p class="what" id="uh">Type a company’s website to get a sales brief.</p></form>
+<form id="f" class="look"><label for="u">Company website</label><input id="u" placeholder="monaco.com" autocomplete="off" required aria-describedby="uh"><button id="b" class="btn">Look up</button><button id="csv" class="csv" type="button" hidden>Download CSV</button><p class="what" id="uh">Type a company’s website to get a sales brief.</p></form>
 <div id="out"></div>
 </main>
 <dialog id="dw" class="dw" aria-labelledby="dwh"><div class="in"><div class="dh"><h2 id="dwh" tabindex="-1"></h2><button type="button" class="x" id="dwx">Close</button></div><div id="dwb"></div></div></dialog>
@@ -317,7 +323,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const clip = (x, n) => { x = String(x); return x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "..." : x; };
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const add = (p, ...k) => { p.append(...k.filter(x => x != null)); return p; };
-let timer, ticker, started = 0, prog = "", tickUp = null, meter = null, writing = false, LANDED = null;   // LANDED: fields already shown done during a live lookup
+let timer, ticker, started = 0, prog = "", tickUp = null, meter = null, writing = false, LANDED = null, READY = null, TAKEN = null;   // LANDED: fields already shown done during a live lookup
 const TIMEOUT = window.TRY_TIMEOUT_MS || 180000;
 const LOST = "Lost the connection to the demo. Try again in a moment.";
 const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on its cited page" : !c.mentions_company ? "the cited page doesn't name the company" : c.guard_ok === false ? (c.guard_why || "the quote doesn't say this") : "the quote doesn't say this";
@@ -340,7 +346,7 @@ async function getJSON(url, opts) {   // any network error, non-OK status or non
 // PR10/PR16: show elapsed seconds and the measured usual time (gate/requirements.md PR16)
 // PR10/PR16 plus fields done: the count of finished fields is the progress, the button says it is busy
 function busy(label) { const b = $("b"); b.disabled = !!label; b.textContent = label || "Look up"; hint(); }
-const hint = () => $("f").classList.toggle("has", $("b").disabled || !!$("out").querySelector(".hd"));   // runs-v27: what to type is said only while there is no brief
+const hint = () => { $("f").classList.toggle("has", $("b").disabled || !!$("out").querySelector(".hd")); $("csv").hidden = !READY || $("b").disabled; };   // runs-v27: what to type is said only while there is no brief
 function tickOn(saved) { const t = el("p", "tick"), tx = el("span"); t.id = "tick"; tx.setAttribute("aria-live", "polite"); t.append(tx); const m = el("div", "ring"); m.id = "ring"; m.setAttribute("aria-hidden", "true"); m.innerHTML = '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5"/><circle class="arc" cx="15" cy="15" r="13.5" pathLength="100" transform="rotate(-90 15 15)"/></svg>'; $("out").before(t, m); prog = ""; meter = null; writing = false;
   tickUp = () => { const s = Math.round((Date.now() - started) / 1000);
     tx.textContent = writing ? `Writing the conclusions: ${s} s so far${prog}.` : saved ? `Loading the saved lookup: ${s} s${prog}.` : `Looking it up: ${s} s${prog}. A lookup usually takes 20 to 35 seconds.`; };
@@ -451,6 +457,8 @@ function roleBox(d, f, S, stEl) {
   if (p.childNodes.length) d.append(p); d.append(q);
   return d;
 }
+const stageText = f => { const v = f.value || {}; return v.exact || shownVal(v); };   // D-understand: the series the full reading named. Briefs saved before it show the checked range: a "Series E" found in a quote can be an older round (Cognition, 2026-12-15)
+const without = (t, part) => String(t).replace(part === "date" ? DATE : MONEY_G, "").replace(/,\s*,/g, ",").replace(/\s+,/g, ",").replace(/^\s*,\s*|\s*,\s*$/g, "").trim();   // the value less the part no source backs
 function fieldBox(f, S, C, monthsAgo, done) {
   if (f.part) return f.part;
   if (done && gap(f)) return gapBox(f, S);
@@ -481,14 +489,13 @@ function fieldBox(f, S, C, monthsAgo, done) {
     const a = srcLink(bad, S, f), w = el("span", "sr", cap(partWord(f))); w.dataset.stateLabel = ""; a.prepend(w); a.setAttribute("aria-label", `${srcName(bad.url, bad.domain)}, ${partWord(f)} for ${f.label} ${f.field}, show the quote`); stEl.replaceChildren(a); }
   if ((f.key === "roles" || f.key === "sales_hires") && counts(v.value)) return roleBox(d, f, S, stEl);
   const val = el("div", "v");
-  const struck = t => amtFlag ? [String(t).replace(part === "date" ? DATE : MONEY_G, "").replace(/,\s*,/g, ",").replace(/\s+,/g, ",").replace(/^\s*,\s*|\s*,\s*$/g, "").trim()] : [String(t)];   // Andrew 2026-12-14: an unbacked amount is left out, not struck
+  const struck = t => amtFlag ? [without(t, part)] : [String(t)];   // Andrew 2026-12-14: an unbacked amount is left out, not struck
   const nwd = ps => ps.flatMap(p => typeof p !== "string" ? [p] : p.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => i % 2 ? el("span", "nw", x) : x));   // a date never breaks at its hyphen
   if (f.key === "amount") val.textContent = money(v.value);
   else if (f.key === "round_date" || (f.key === "trigger" && DATE.test(v.value) && !f.same)) { val.append(...nwd(struck(v.value))); const m = monthsAgo(pdate(DATE.exec(v.value)[0])); if (m != null) val.append(" ", el("small", null, `${pl(m, "month")} ago`)); }
   else if (f.same) val.textContent = "The last round";   // O-andrew-restating-panel: the figures are in the strip
-  else if (f.key === "stage" && v.value === "Series C or later" && st === "checked") {   // the claim names the round its checked quote names; the bucket stays beside it
-    const qt = (f.shown_quote && f.shown_quote.text) || ((cs.find(c => c.supports) || {}).quote) || "", r = /\bSeries ([C-K])\b/.exec(qt);
-    val.textContent = r ? `Series ${r[1]}` : v.value;   // runs-v14 finding 29: the cohort bucket stays on the cohort strip
+  else if (f.key === "stage" && (v.exact || v.value === "Series C or later") && st === "checked") {   // the claim names the round its checked quote names; the bucket stays beside it
+    val.textContent = stageText(f);   // runs-v14 finding 29: the cohort bucket stays on the cohort strip
   } else val.append(...nwd(struck(shownVal(v))));
   d.append(val);
   if (val.textContent.length > 48) val.classList.add("long");
@@ -729,7 +736,7 @@ function fold(hd = $("out").querySelector(".hd"), ws = $("out").querySelector(".
 }
 PHONE.addEventListener("change", () => fold());
 function render(r) {
-  const o = $("out"), done = !!r.reads;
+  const o = $("out"), done = !!r.reads; READY = done && !r.conclusions_pending ? r : null;   // D-csv: only a finished brief can be downloaded
   const now = r.looked_up_at ? new Date(r.looked_up_at * 1000) : new Date(); LOOKED = Math.floor(now / 864e5) * 864e5;
   const monthsAgo = d => d ? Math.max(0, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth() - (now.getDate() < d.getDate() ? 1 : 0)) : null;
   const S = {}; HOSTN = {}; (r.sources || []).forEach(x => { S[x.url] = x; const h = x.domain || hostOf(x.url); HOSTN[h] = (HOSTN[h] || 0) + 1; });
@@ -848,8 +855,9 @@ function openSrc(url, key, opener) {
       if (all > c.titles.length) sec.append(el("p", "nt", `${all - c.titles.length} more not listed here.`));
     } else if (c.context && c.context.quote) {   // stored context is the quote's own sentence; both sides can be empty
       const b4 = around(plain(c.context.before, true), 260, true), af = around(plain(c.context.after), 260);
-      sec.append(b4.trim() || af.trim() ? add(el("p", "ctx"), b4, el("mark", null, c.context.quote), af) : add(el("p", "ctx"), el("q", null, c.context.quote)));
-    } else if (c.quote) sec.append(add(el("p", "ctx"), el("q", null, c.quote)));   // attack round 1 (claim 3): no line about what was or wasn't stored
+      if (c.label) sec.append(add(el("p", "ctx"), `[${c.label}] `, el("mark", null, c.context.quote)));   // D-quote-label: the heading that names a table value, then the value
+      else sec.append(b4.trim() || af.trim() ? add(el("p", "ctx"), b4, el("mark", null, c.context.quote), af) : add(el("p", "ctx"), el("q", null, c.context.quote)));
+    } else if (c.quote) sec.append(add(el("p", "ctx"), c.label ? `[${c.label}] ` : null, el("q", null, c.quote)));   // attack round 1 (claim 3): no line about what was or wasn't stored
     // runs-v14 findings 24 / 39 / 41: the field's other sources, counted or not, sit here instead of on the card
     const others = f.key === key ? [...new Map(((f.value || {}).citations || []).filter(o => o.url !== url).map(o => [o.url, o])).values()] : [];
     if (others.length) { const ul = el("ul", "oth");
@@ -891,6 +899,37 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && tipFor) { e.preventDefault(); tipClose(true); } });
 document.addEventListener("focusout", e => { if (tipFor && e.target === tipFor) setTimeout(() => { if (tipFor && document.activeElement !== tipFor) tipClose(); }, 0); });
+// D-csv: the finished brief as rows a spreadsheet opens. It holds what the page says and no more: a value no source backs is left blank here too
+const pub = c => web(c.board) || web(c.url);   // a job board goes by its public address, as on the page
+function csvRows(r) {
+  const out = [], put = (section, item, value, status, source, quote) => out.push([r.name || "", BRIEF, section, item, value, status, source, quote].map(x => x ?? ""));
+  const v = r.reading || {}, fit = v.fit && FIT[v.fit.verdict] && v.fit.why ? v.fit : null;
+  if (fit) { put("Summary", "Worth selling to?", FIT[fit.verdict]); put("Summary", "Why", fit.why, "", web(fit.url), fit.quote); }
+  if (v.text) put("Summary", "What seems to be going on", v.text);
+  if (v.other) put("Summary", "What else it could be", v.other);
+  (r.conclusions || []).forEach((c, i) => { const s = `${approach(r)}: ${i + 1}`, h = (r.headlines || []).find(h => (h.items || []).includes(i));
+    if (h) put(s, aim(h.kpi), h.point);
+    put(s, "Conclusion", c.claim, `${c.strength} evidence`);
+    if (c.why_now && c.who && c.say) { put(s, "Why now", c.why_now); put(s, "Who to contact", c.who); put(s, "What to say", c.say); }
+    (c.clues || []).forEach(x => { const f = x.label && r.fields.find(f => f.label === x.label), g = f && ((f.value || {}).citations || []).find(y => y.supports);
+      put(s, "Evidence", x.shows, x.posted ? `Ad posted ${x.posted}` : "", web(x.url) || (g && pub(g)), x.quote); });
+    if (c.rival) put(s, "What else it could be", c.rival); });
+  const clash = new Set((r.conflicts || []).map(c => c.field));
+  r.fields.forEach(f => { const x = f.value || {}, part = partOf(f), ok = f.state === "checked" && x.value, good = (x.citations || []).find(c => c.supports), src = ok ? good : part ? worst(x.citations || []) : null;
+    put("Facts", f.field, ok ? (f.key === "amount" ? money(x.value) : f.key === "stage" && (x.exact || x.value === "Series C or later") ? stageText(f) : shownVal(x)) : part ? without(shownVal(x), part) : "",
+      ok && clash.has(f.key) ? "Conflict: two sources give different values" : part ? cap(partWord(f)) : (STATE[f.state] || STATE.not_found)[1], src && pub(src), src && (src.label ? `[${src.label}] ` : "") + src.quote); });
+  return out;
+}
+const CSV_HEAD = ["Company", "Website", "Section", "Item", "Value", "Status", "Source", "Quote"];
+const cell = x => { x = String(x).replace(/\s+/g, " ").trim(); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };   // web text that starts like a formula stays text in a spreadsheet
+$("csv").onclick = () => {
+  const r = READY; if (!r) return;
+  const text = "\ufeff" + [CSV_HEAD, ...csvRows(r)].map(x => x.map(cell).join(",")).join("\r\n") + "\r\n", a = el("a");   // the mark at the front makes Excel read it as UTF-8
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = `${(BRIEF || "account").replace(/[^a-z0-9.-]/gi, "-")}-account-brief.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); TAKEN = r;
+};
+// D-csv: the browser's own question before a reload or close, while a lookup runs or a brief hasn't been downloaded. Browsers fix its wording
+window.addEventListener("beforeunload", e => { if ($("b").disabled || (READY && TAKEN !== READY)) { e.preventDefault(); e.returnValue = true; } });
 async function poll(id) {
   const g = await getJSON(API + "/try/" + id);
   if (!g.j) return stop(g.msg || LOST);
