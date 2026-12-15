@@ -1,75 +1,927 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Try it on your company</title>
+<title>Account briefs for sales reps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;1,400&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1b1f24,#e8eaed);--mut:light-dark(#5f6670,#a3a9b1);--line:light-dark(#e3e6ea,#2c3036);--soft:light-dark(#f6f7f9,#1d2024);--ok:light-dark(#0b6b3a,#5fd39a);--warn:light-dark(#9a5b00,#f0c060);--acc:light-dark(#2457d6,#7ea2ff)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.w{max-width:640px;margin:0 auto;padding:48px 20px}h1{font-size:26px;line-height:1.25;margin:0 0 8px}p.sub{color:var(--mut);margin:0 0 24px}
-form{display:flex;gap:8px}input{flex:1;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-button{font:inherit;padding:11px 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}button:disabled{opacity:.5}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px}.f{font-size:13px;color:var(--mut)}.v{font-size:22px;font-weight:650;margin:2px 0 6px}
-.s{font-weight:600;font-size:14px}.s.ok{color:var(--ok)}.s.warn{color:var(--warn)}.s.mut{color:var(--mut)}
-blockquote{margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--line);background:var(--soft);font-size:14px}a{color:var(--acc)}.src{font-size:13px}
-.err{color:var(--warn);margin-top:14px}.dots::after{content:"";animation:d 1.2s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-</style></head><body><div class="w">
-<h1>Try it on your company.</h1>
-<p class="sub">Type a website. It looks up the company's funding stage and CRM on the web, then checks that each quote it cites is really on the page and really says that.</p>
-<form id="f"><input id="u" placeholder="monaco.com" aria-label="Company website" required autofocus><button id="b">Look up</button></form>
+:root{color-scheme:light;--paper:#ecebe6;--ink:#23253a;--mut:#4f5163;--acc:#1d3fd8;--flag:#c4122f;--serif:"Libre Caslon Text",Georgia,serif;--sans:Archivo,"Helvetica Neue",Arial,sans-serif;--dot:1px dotted var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+b,strong,h3{font-weight:600}
+a{color:var(--acc);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mast{background:var(--ink);color:var(--paper)}
+.mast .in{max-width:1360px;margin:0 auto;padding:0 32px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:0 28px}
+.mast b{font:700 22px/1.1 var(--serif);letter-spacing:-.01em}
+.look{flex-wrap:wrap}.look .what{flex-basis:100%;margin:6px 0 0;font:400 15px/1.4 var(--sans);color:var(--ink)}   /* Andrew 2026-12-14: option C, a hint under the field, one sentence, no caveat */
+.mast nav{display:flex;align-self:stretch}
+.mast nav a{color:var(--paper);text-decoration:none;font:600 15px/1 var(--sans);display:flex;align-items:center;min-height:56px;border-bottom:3px solid transparent;padding-top:3px}
+.mast nav a:hover{border-bottom-color:rgba(236,235,230,.45)}.mast a:focus-visible{outline-color:var(--paper)}
+.w{max-width:1360px;margin:0 auto;padding:0 32px 56px}
+.look{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:20px 0 18px;border-bottom:var(--dot)}
+.look label{font-weight:600;font-size:15px;white-space:nowrap}
+.look input{flex:0 1 460px;min-width:0;font:17px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;outline:none}
+.look input:focus{outline:2px solid var(--acc);outline-offset:3px}
+.look.has .what{display:none}   /* runs-v27: the hint is for an empty page (O-andrew-reader-context) */
+.btn{font:600 17px/1 var(--sans);color:var(--paper);background:var(--acc);padding:11px 18px;border:2px solid var(--acc);border-radius:0;cursor:pointer}   /* runs-v14: flat, no offset outline (look judges, taste/A5.png) */
+.btn:hover{background:#1733b0;border-color:#1733b0}
+.btn:disabled{opacity:.7;cursor:progress}.btn:focus-visible{outline-color:var(--ink)}
+.tick{position:sticky;top:0;z-index:3;margin:8px 0 0;padding:8px 0;background:var(--paper);font-size:15px;color:var(--mut)}   /* UX v6 p07/p04: the progress line stays in view while fields land */
+.meter{display:flex;gap:3px;margin-top:6px;max-width:460px}.meter i{flex:1;height:5px;background:rgba(35,37,58,.14)}.meter i.on{background:var(--ink)}
+/* Andrew 2026-12-15: a small loading ring in its own space under the strip, for as long as a request runs. The strip carries the progress (V-INT-09);
+   the ring stands still under reduced motion (V-INT-31) */
+.ring{width:30px;height:30px;margin:28px 0 36px}.ring svg{display:block;width:100%;height:100%}
+.ring circle{fill:none;stroke:rgba(35,37,58,.2);stroke-width:3}.ring .arc{stroke:var(--acc);stroke-dasharray:25 75}
+@media(prefers-reduced-motion:no-preference){.ring svg{animation:turn 1.4s linear infinite}}@keyframes turn{to{transform:rotate(360deg)}}
+.err{font-weight:600;color:var(--flag);margin:14px 0 4px;padding:6px 0 6px 12px;border-left:3px solid var(--flag)}
+.kept{margin:10px 0 0;font-size:15px}#out{position:relative}#out.stale>:not(.err){opacity:.45}
+.ok,.fl,.cf,.nf,.nx{font-weight:600;font-size:13px;white-space:nowrap}
+.ok{font-weight:400;color:var(--mut)}
+.fl::before,.cf::before,.nf::before,.nx::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;vertical-align:1px}
+.fl{color:var(--flag)}.fl::before{border:1.5px solid var(--flag);transform:rotate(45deg)}
+.cf::before{border:1.5px solid var(--ink);border-radius:50%;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.nf{color:var(--mut)}.nf::before{border:1.5px solid var(--mut);border-radius:50%}
+.nx{color:var(--ink)}.nx::before{border:1.5px solid var(--ink);background:var(--ink)}
+.sw{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;min-height:24px;text-decoration:underline dotted 1px;text-underline-offset:4px}
+.ok .sw{display:inline-block;min-width:24px;line-height:24px;text-align:center;text-decoration:none}
+.mk.ok a{color:var(--acc);font-weight:400;white-space:nowrap}.mk.ok a::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:5px;vertical-align:0}
+.nw{white-space:nowrap}
+.ok .sw::before,.lg.ok::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink);vertical-align:0}.lg.ok::before{margin-right:5px}
+.sr{display:inline-block;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tip{position:absolute;z-index:5;max-width:280px;padding:8px 10px;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.45}.tip[hidden]{display:none}.tip{scroll-margin:8px}
+q{quotes:"\201C" "\201D"}
+.k{font-size:15px;color:var(--mut)}
+.ch a,.fd .q a,.one a,.hist a,.fd .cc a,.nc a{display:inline-block;min-height:24px;line-height:24px}
+.ch a{min-width:24px}
+.fd:target,.cx:target{outline:2px solid var(--acc);outline-offset:-2px}.fd:focus,.cx:focus{outline:none}.fd:target:focus,.cx:target:focus{outline:2px solid var(--acc)}
+.hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;padding:18px 0 14px}
+h1{font:700 32px/1 var(--serif);letter-spacing:-.015em;margin:0}
+.hd .d{color:var(--mut)}
+.lgb{font:400 13px/1.3 var(--sans);color:var(--ink);background:none;border:0;padding:4px 0;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.dw .lgl{list-style:none;margin:6px 0 10px;padding:0}.dw .lgl li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dotted var(--line, #bbb)}
+.hd .t{margin-left:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:13px;color:var(--mut)}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"reads reads reads" "fx fx fx" "money team stack" "time time time" "log log log"}.ws>.p:not(.reads){border-top:1px solid var(--ink)}.ws>.money,.ws>.time,.ws>.log{border-left:1px solid var(--ink)}
+.p{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);min-width:0}
+.ph{display:flex;align-items:baseline;gap:10px;padding:9px 14px 7px;border-bottom:1px solid var(--ink);background:rgba(35,37,58,.045)}
+.ph h2{font:700 17px/1.1 var(--serif);margin:0}
+.ph span{font-size:13px;color:var(--mut)}.ph span.r{margin-left:auto}
+.reads{grid-area:reads}.fx{grid-area:fx;font:600 13px/1 var(--sans);color:var(--mut);padding:0 0 8px;align-self:end}
+.ws .p.reads{border:2px solid var(--ink);background:#f7f6f2;margin:0 0 18px -1px}.p.reads>.ph{background:none;border-bottom:2px solid var(--ink);padding:12px 18px 10px}.p.reads>.ph h2{font-size:26px}
+.p:not(.reads)>.ph{background:none;padding:10px 14px 6px}.p:not(.reads)>.ph h2{font:600 15px/1.2 var(--sans);color:var(--mut)}
+.fl{color:var(--mut)}.fl::before{display:none}.fd .q .ncf{color:var(--mut);font-size:15px}
+.fd .ages{margin:6px 0 0 30px;font-size:13px;color:var(--mut)}.dw .lft{margin:0;padding:0 0 0 18px}.dw .lft li{margin:0 0 8px;line-height:1.45}.mk.q a{text-decoration:none;display:inline-block;min-width:24px;min-height:24px;line-height:24px;text-align:center}.mk.q a::before{margin:0}.money{grid-area:money}.team{grid-area:team}.stack{grid-area:stack}.time{grid-area:time}.coh{grid-area:coh}
+.log{grid-area:log}.coh.wide{grid-column:1/-1}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) 330px}.rb.solo{grid-template-columns:minmax(0,1fr)}
+.cl>.rd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:2px 14px;padding:10px 14px;border-top:var(--dot)}
+.cl>:first-child{border-top:0}
+.cl .rd h3{margin:0;font-size:17px;line-height:1.35;font-weight:400}
+.cx h3 .inf{display:block;margin-top:2px;font-size:15px;line-height:1.5;font-weight:400;color:var(--mut)}.cx h3 .inf i{color:var(--ink)}
+.cx h3 .inf .sw{font-size:13px;margin-right:8px}
+.cx .why a{display:inline-block;min-height:24px;line-height:24px}
+.nc{padding:4px 0 12px;font-size:15px;line-height:1.5;color:var(--mut)}
+.nc h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
+.nc ul{list-style:none;margin:0;padding:0}.nc li{padding:6px 0;border-top:var(--dot)}.nc li:first-child{border-top:0}
+.nc [data-blocker]{display:block}
+.fd{padding:8px 14px 9px;scroll-margin-top:12px}
+.ph+.fd{padding-top:12px}.p>.fd:last-child,.p>.cmp:last-child{padding-bottom:14px}
+.fd .top{display:flex;align-items:baseline;gap:8px}
+.fd .top .nm{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
+.fd .top .id{font-size:13px;font-weight:600;color:var(--mut);width:22px;flex:none}
+.fd .cc{font-size:13px;white-space:nowrap}
+.fd .v{font-size:17px;font-weight:400;line-height:1.3;margin:3px 0 2px 30px;overflow-wrap:anywhere}
+.fd .v.long{line-height:1.45}
+.fd .v small{white-space:nowrap;font-size:15px;font-weight:400;color:var(--mut)}
+.fd.unbacked .v{text-decoration:line-through;text-decoration-color:var(--flag);text-decoration-thickness:1.5px}.fd.none .v{color:var(--mut);font-weight:400;font-size:17px}
+.fd .v .mk{display:inline-block;margin-left:6px}.fd .v s{text-decoration-color:var(--flag);text-decoration-thickness:1.5px}
+.cx .why a,.nc a,.ch a{color:var(--ink);text-decoration-style:dotted}
+.fd.lit,.cx.lit{background:rgba(35,37,58,.07)}.fd.sub{border-top:0;padding-top:2px}
+.nc .bm::before{margin:0 0 0 6px}
+.rt{font:inherit;color:var(--acc);background:none;border:0;padding:0;min-height:24px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.skip{position:absolute;left:-10000px;top:0}.skip:focus-within{left:0;z-index:4;background:var(--paper);padding:6px 10px;border:1px solid var(--ink)}.skip a{margin-left:6px}
+.fd div.q{margin:3px 0 0 30px;font-size:15px;line-height:1.45;color:var(--mut);overflow-wrap:anywhere}
+.fd .q q{color:var(--mut)}
+.fd .q .also{color:var(--mut)}
+.fd .why{color:var(--flag)}
+.fd .note{color:var(--ink)}
+.bars{margin:6px 0 2px 30px;display:grid;grid-template-columns:84px minmax(0,1fr) 24px;gap:2px 8px;font-size:15px;align-items:center}
+.grp{border-top:var(--dot);padding-top:8px}.grp .gh{padding:0 14px 0 44px;font-weight:600}.grp .fd{border-top:0;padding-top:6px;padding-bottom:6px}.grp .fd:last-child{padding-bottom:11px}
+.bars i{display:block;height:8px;background:var(--ink)}.bars em{font-style:normal;text-align:right}
+.fd.flag .bars i{background:var(--mut)}
+.cmp{padding:0 14px 8px 44px;font-size:15px}.cmp .cg{display:block}.cmp .cg>div{padding:0}.cmp .k{display:block;margin:0;font-size:13px}.cmp .one{margin:0}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.cg.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.cg>div{padding:10px 14px 12px}
+.cg>div+div{border-left:var(--dot)}
+.cg .k{display:block;margin-bottom:6px}
+.hist{display:grid;gap:3px}.hist .rt{justify-self:start}
+.hist .r{display:grid;grid-template-columns:130px minmax(0,1fr) 34px 96px;align-items:center;gap:8px;font-size:15px}
+.hist .bar{height:9px;background:color-mix(in srgb,var(--mut) 70%,transparent)}
+.hist .r.hit{font-weight:600}.hist .r.hit .bar{background:var(--ink)}
+.hist .r .n{text-align:right;color:var(--mut)}.hist .r.hit .n{color:var(--ink)}
+.hist .me{font-size:15px;font-weight:600;white-space:nowrap}
+.cg .one{margin:0;font-size:15px}.hist+.one{margin-top:10px}
+.ck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ck div{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;font-size:15px}.ck div+div{border-left:var(--dot)}
+dialog.dw{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-left:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+dialog.dw::backdrop{background:rgba(35,37,58,.35)}
+.dw .in{height:100%;overflow:auto;padding:0 20px 24px}
+.dw .dh{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:12px;padding:12px 0 10px;border-bottom:1px solid var(--ink)}
+.dw .dh h2{font:700 17px/1.2 var(--serif);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}.dw .dh h2:focus{outline:none}
+.dw .x{font:600 15px/1 var(--sans);color:var(--ink);background:none;border:2px solid var(--ink);border-radius:0;padding:0 12px;min-height:44px;cursor:pointer}
+.dw section{padding:12px 0;border-bottom:var(--dot)}
+.dw h3{font-size:15px;margin:0 0 4px}
+.dw .nt{font-size:15px;color:var(--mut);margin:4px 0}.dw .nt.why{color:var(--flag)}
+.dw .ctx{font-size:15px;line-height:1.55;color:var(--mut);margin:6px 0;overflow-wrap:anywhere}
+.dw mark{background:rgba(35,37,58,.1);color:var(--ink);font-weight:600;padding:0 2px}
+.dw .oth{list-style:none;padding:0}.dw .oth li{padding:3px 0}.dw .oth .why{color:var(--flag)}
+.dw ul{margin:6px 0;padding-left:18px;font-size:15px;line-height:1.5}.dw ul small{color:var(--mut);font-size:13px}
+.dw .tb{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:15px;line-height:1.4}.dw .tb th{font-size:13px;font-weight:600;text-align:left;vertical-align:bottom}
+.dw .tb th,.dw .tb td{padding:6px 0 6px 14px;border-bottom:1px solid var(--hair);vertical-align:top}.dw .tb th:first-child,.dw .tb td:first-child{padding-left:0}
+.dw .tb td:not(:first-child){white-space:nowrap}.dw .tb small{font-size:13px;color:var(--mut)}.dw .tb.num th:not(:first-child),.dw .tb.num td:not(:first-child){text-align:right}.dw .tb.num td:first-child{white-space:nowrap}.dw .tb.num th:not(:first-child),.dw .tb.num td:not(:first-child){padding-left:10px}
+.dw .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:600;min-height:44px}.dw .go svg{flex:none}
+.looking{color:var(--mut)}.looking::after{content:"..."}@media(prefers-reduced-motion:no-preference){.fd.new{animation:land 1.4s ease-out}}@keyframes land{from{background:rgba(29,63,216,.13)}to{background:transparent}}
+/* runs-v18 ft direction, modelled on E-ft-tearsheet (how FT presents one company):
+   header band with the name, the host as its ticker line, a strip of key figures (label over number, one row), a quiet line under it;
+   then sections opened by one heavy rule and a light heading; key statistics as zebra label/value rows, value set right.
+   Library ids used:
+   V-LAY-26 tinted panel as common region (the header band, FT's beige block)
+   S-visual-hierarchy, V-TYPE-008 expressive display for a lead figure (strip figures larger than their labels; labels sentence case, no V-TYPE-018 caps)
+   V-EMP-01, V-EMP-03 metadata smaller and quieter (F-numbers; the Check log line where FT puts "Data delayed")
+   V-LAY-08 two-thirds and one-third grid (the band: name and strip in two-thirds, Can't say yet in the right third beside the F5 gap it names; O-andrew-empty-gutter kept it out of a tall sidebar)
+   S-key-value-summary-list as FT zebra rows for Why now / Who to contact / What to say, the fill binding each pair (O-andrew-label-value-two-columns), beside the claim (O-andrew-left-weighted-content)
+   S-key-value-summary-list, V-EMP-15 fill instead of borders, V-TYPE-038 no cell borders, V-TYPE-021 tabular figures (FT key statistics zebra rows)
+   V-EMP-10 hairline row dividers between conclusions (FT news list), V-LAY-25 space instead of rules elsewhere
+   V-TYPE-012 serif headline over the sans data layer (FT news headlines), V-EMP-02 weak conclusion muted
+   S-ordered-bar (F6/F7 inside their statistics column, as FT's 52-week range sits in its column), S-evidence-ladder (strength)
+   V-LAY-36 column drop, V-LAY-40 single column on mobile */
+:root{--band:#dfddd4;--hair:rgba(35,37,58,.24)}
+/* runs-v28, one reading order for every fit: worth selling to or not, then how to approach, then the facts (P-one-clear-focal-point, S-inverted-pyramid).
+   The answer is the one dominant element (V-EMP-31, V-EMP-32); it has size and no box, so nothing beside it competes (V-EMP-36).
+   Key figures stay in one strip in the company band, near body size as FT sets them (E-ft-tearsheet, O-andrew-picked-ft-tearsheet).
+   One gap separates the main groups everywhere (P-consistent-vertical-rhythm, V-LAY-20; E-propublica-nonprofit); inside a group gaps are under half of it (V-LAY-15) */
+:root{--sec:72px}
+.hd{display:block;position:relative;background:var(--band);padding:24px 28px 28px;margin:24px 0 var(--sec)}
+.hd h1{display:inline;font:400 26px/1.1 var(--sans);letter-spacing:-.01em}
+.hd .d{margin-left:12px;font-size:15px;color:var(--mut)}
+.hd .t{position:absolute;top:24px;right:28px;margin:0;font-size:13px;color:var(--mut)}   /* E-ft-tearsheet: the band's own control, top right */
+/* equal columns over the whole band, opened by one hairline (P-alignment, O-andrew-left-weighted-content; E-propublica-nonprofit, the expenses, income and assets row) */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 56px;margin-top:28px;padding-top:18px;border-top:1px solid var(--hair)}
+.strip .fd{display:flex;flex-direction:column;padding:0;min-width:0}
+.strip .fd>.top{display:contents}.strip .fd .top .nm{display:block;flex:none}
+.strip .fd .top .k{font-size:13px;color:var(--mut)}
+.strip .fd .v{margin:1px 0 0;font-size:17px;font-weight:600;line-height:1.35}
+.strip .fd .v small{font-size:13px}
+.strip .fd .mk{font-size:13px}.strip .fd>.q{margin:0;font-size:13px}
+.fd .top .id{display:none}   /* field codes are ours; the reader sees the field's name (O-andrew-no-inhouse-terms) */
+/* Andrew 2026-12-14 ("looks awkward in the bigger table"): a fired read is a classification of the account, set as E-ft-tearsheet's sector line under the name */
+.hd .cls{margin-top:6px}
+.hd .cls .rd{display:block;margin:0;padding:0;border:0}
+.hd .cls .rd h3{display:inline;margin:0;font:400 15px/1.4 var(--sans);color:var(--ink)}
+.hd .cls .rd .ch{display:inline;margin-left:10px;font-size:13px;color:var(--mut)}
+.lgb{font-size:13px;color:var(--mut)}
+.fd .mk.ok a::before{display:none}.fd .mk.q a .sr{margin:-1px -1px -1px 0}
+.fd .mk.q a,.role .mk a{text-decoration:underline;text-decoration-thickness:1px;font-size:13px;font-weight:400;text-align:left;color:var(--mut)}   /* a source is companion text (V-TYPE-029, V-EMP-01; E-propublica-nonprofit, "Source: Form 990") */
+.fd .mk.q a:hover,.role .mk a:hover{color:var(--acc)}
+/* sections */
+.ws{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"reads reads" "fx fx" "company team" "more team" "log log";grid-template-rows:auto auto auto 1fr auto;column-gap:56px}
+.company{grid-area:company}
+/* runs-v30: a field with no value, and what that leaves unanswered, wait behind one control at the foot of the list (V-EMP-23, O-andrew-disclosure-layer,
+   O-andrew-writeup-not-product; E-companies-house, an overview holds only what is known). Closed, it is still found by the browser's own page search */
+.more{grid-area:more;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 24px;margin-top:10px;font-size:15px}.more .rt{font-size:13px;color:var(--mut)}
+.more>div{order:1;flex-basis:100%;padding:6px 0 10px}.more>div[hidden]{padding:0}.more>div[hidden]:not([hidden="until-found" i]){display:none}
+.more .fd{display:grid;grid-template-columns:8.5em minmax(0,1fr);column-gap:16px;padding:0 0 12px;line-height:1.5}.more .fd .top{display:contents}.more .fd .top .nm{grid-row:1/span 5;display:block}.more .fd>:not(.top){grid-column:2}.more .fd .v{margin:0;font-size:15px;line-height:1.5}.more .nc{padding:0;border:0}
+.more .cmp{padding:4px 0}.more .cmp .k{font-size:13px;color:var(--mut)}
+.ws>.p,.ws>.p:not(.reads),.p{border:0}
+.ph,.p:not(.reads)>.ph{background:none;border:0}
+.ws .p.reads{display:grid;grid-template-columns:minmax(0,1fr);border:0;background:none;margin:0 0 var(--sec)}
+.ws .p.reads:has(.rb.solo){grid-template-columns:minmax(0,1fr)}
+/* D13 (Andrew 2026-12-14): the conclusions are the primary layer. In FT's own terms, the heavy black bar opens the lead section only;
+   the facts section opens on a hairline, a step down the S-visual-hierarchy ladder (V-EMP-36 emphasis budget: one heavy rule per page; V-EMP-10 hairline) */
+.ws .p.reads{border-top:6px solid var(--ink)}
+.fx{border-top:1px solid var(--ink)}
+.p.reads>.ph{grid-column:1;grid-row:1;padding:10px 0 4px;border:0}
+.p.reads>.ph h2,.fx,.rb>.nc h3{font:600 20px/1.2 var(--sans);color:var(--ink);letter-spacing:-.005em}
+.rb,.rb.solo{display:contents}
+.rb>.nc{grid-column:2;grid-row:1/span 2;align-self:start;border-left:0;padding:10px 0 0;font-size:15px;color:var(--mut)}
+.rb>.nc h3{margin:0 0 8px}
+.nc li{padding:10px 0;border-top:1px solid var(--hair)}.nc li:first-child{border-top:0}
+.nc a{color:var(--acc)}
+/* runs-v29: the serif is for what to act on, the answer and the action headlines; all that supports them is sans and clearly smaller
+   (V-TYPE-009, V-TYPE-012; E-ft-tearsheet, a serif news headline over a smaller sans standfirst). The steps are 60, 30, 20, 17, 15, 13 and every
+   headline takes the same one (P-limit-type-sizes, V-EMP-14, O-andrew-random-size-step; E-companies-house, 48, 24 and one body size).
+   In the band, under the name: is this company worth selling to, why, and what is going on there (S-inverted-pyramid, V-EMP-29, V-EMP-31) */
+.take{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;margin-top:28px}   /* the split is the page's own column line (P-alignment) */
+.take h2{margin:0 0 4px;font:600 15px/1.3 var(--sans)}
+.take .ans{grid-column:1/-1}.ans p{margin:0;font:400 60px/1.06 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.ans .do{margin-top:10px;font-size:30px;line-height:1.2;letter-spacing:-.012em}
+/* under a no, what to do is in the verdict; the approach opens on a thinner rule and its headlines drop a step (S-visual-hierarchy, V-EMP-36; E-ft-tearsheet) */
+.ws .p.reads.poor{border-top-width:2px}.reads.poor .hl .pt{font-size:22px;line-height:1.3;letter-spacing:-.005em}.reads.poor>.ph h2{font-weight:400}
+.fit p,.view p{margin:0;font-size:17px;line-height:1.5;max-width:66ch;text-wrap:pretty}   /* V-TYPE-003 measure */
+.take.alone{grid-template-columns:minmax(0,1fr)}
+.take .rt,.cx .rt{font-size:13px;margin-top:8px}
+/* Conclusions. The line over a headline says what acting on it is for and how well it is backed; then the action; then, a step in, what is
+   probably going on (S-layer-cake-headings, V-LAY-15, O-andrew-empty-gutter: no label gutter). The first leads by its place
+   and its width, and the rest share a row under it (V-EMP-29). Headlines, claims and action rows keep one size everywhere (O-andrew-random-size-step) */
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 56px}
+.cl>*{grid-column:1/-1}.cl>.hl.half{grid-column:auto}
+.hl{--pt:18px;position:relative;padding:var(--pt) 0 0;border-top:1px solid var(--ink)}
+.cl>.hl:first-child{border-top:0;--pt:12px}
+.hl .kpi{margin:0 170px 6px 0;font:400 15px/24px var(--sans);color:var(--mut)}
+.hl .pt{margin:0;font:400 30px/1.2 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+/* S-evidence-ladder: three steps, the word, and what it rates, read as one phrase (S-status-legend-with-text) */
+.str b{font:400 13px/24px var(--sans);white-space:nowrap}
+.hl>.hhd>.str,.hl.one>.cx>.str{position:absolute;top:var(--pt);right:0}
+.str .sw{line-height:22px;min-height:24px}
+.str .sw::before{content:"";display:inline-block;width:22px;height:7px;margin-right:6px;vertical-align:1px;background:linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px,currentColor 8px 14px,transparent 14px 16px,currentColor 16px 22px)}
+.s-medium>.str .sw::before,.s-medium>.hhd>.str .sw::before{background:linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px,currentColor 8px 14px,transparent 14px 16px,rgba(35,37,58,.25) 16px 22px)}
+.s-weak>.str .sw::before,.s-weak>.hhd>.str .sw::before{background:linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px,rgba(35,37,58,.25) 8px 14px,transparent 14px 16px,rgba(35,37,58,.25) 16px 22px)}
+.cx{display:block;margin-left:32px;padding:18px 0 0}.cl>.cx{margin-left:0;border-top:1px solid var(--hair)}
+.hl>.cx+.cx,.hl>.xr{margin-top:22px;border-top:1px solid var(--hair)}
+.cx h3{margin:0;font:400 17px/1.5 var(--sans);max-width:66ch;text-wrap:pretty}.cx h3 .inf{font-family:var(--sans)}
+.cx .why{margin-top:8px;font-size:13px;line-height:1.5;color:var(--mut)}.cx .why a{text-decoration-style:solid}
+.hl>.xr{margin-left:32px;padding:18px 0 0}
+.xr .xt{margin:0;font:400 17px/1.5 var(--sans);max-width:66ch}.xr .xt a{color:var(--ink);text-decoration-thickness:1px}
+.xr .xw{margin:6px 0 0;font-size:13px;color:var(--mut)}
+/* runs-v30: one flat tint behind the three rows makes them one block and leaves the finding outside it, the same in every conclusion
+   (V-LAY-26, V-EMP-20, V-COL-05, O-andrew-label-value-two-columns; E-ft-tearsheet, labelled figures on one filled block). No stripe at its edge and
+   no rules between rows (O-andrew-hand-css-reads-claude) */
+.cx .act{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px 16px;margin:20px 0 0;padding:16px 20px 18px;max-width:none;font-size:15px;line-height:1.5;background:var(--band)}
+.cx .act dt,.cx .act dd{margin:0}
+.cx .act dt{color:var(--mut)}
+.cx .act .wn{display:block;margin-top:2px;font-size:13px;color:var(--mut)}.cx .act .wn a{display:inline-block;min-height:24px;line-height:24px;white-space:nowrap;color:var(--ink)}
+.cl>.rd{margin:0;padding:14px 0;border-top:1px solid var(--hair);grid-template-columns:minmax(0,1fr)}
+.cl>.rd h3{font-size:15px;font-weight:600}
+.reads .none{margin:8px 0 0;font-size:17px}
+@media(min-width:1100px){.hl:not(.half)>.cx,.cl>.cx{display:grid;grid-template-columns:minmax(0,1fr) calc(50% - 12px);grid-template-rows:auto auto 1fr;column-gap:56px;align-items:start}
+  .hl:not(.half)>.cx>*,.cl>.cx>*{grid-column:1}.hl:not(.half)>.cx>.act,.cl>.cx>.act{grid-column:2;grid-row:1/span 4;margin:2px 0 0}}
+/* what a conclusion rests on, in the page's one drawer (S-attributed-quote, V-TYPE-026, V-TYPE-029; E-propublica-nonprofit: each figure beside the filing it came from) */
+.dw .say{margin:4px 0 0;font-size:15px;line-height:1.5}
+.dw .clues{list-style:none;margin:0;padding:0}.dw .clues li{padding:0 0 16px}.dw .clues li:last-child{padding-bottom:4px}
+.dw .clues p{margin:0}.dw .clues blockquote{margin:3px 0 4px 16px;font-size:15px;line-height:1.45;color:var(--mut)}
+.dw .clues .from{margin-left:16px;font-size:13px;color:var(--mut)}.dw .clues .from svg{margin-left:5px}.dw .clues .from a,.dw .jdt a{display:inline-block;min-height:24px;line-height:24px}
+.dw .jdt blockquote{margin:3px 0 10px 16px;font-size:15px;line-height:1.45;color:var(--mut)}
+/* the facts behind them, as FT key statistics */
+.fx{grid-area:fx;align-self:auto;margin:0;padding:10px 0 24px}
+.p:not(.reads)>.ph{padding:0 0 8px}.p:not(.reads)>.ph h2{font:600 15px/1.2 var(--sans);color:var(--ink)}
+/* runs-v29: an entry is a quiet label, its value, and under the value the source that backs it; space separates entries, no fills and no rules
+   (S-key-value-summary-list, P-deemphasize-labels, V-LAY-25, V-LAY-15, V-TYPE-029, O-andrew-table-claude-relationships; E-companies-house overview) */
+.ws>.p>.fd{display:grid;grid-template-columns:8.5em minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:baseline;padding:0 0 16px;font-size:15px;line-height:1.5}
+.ws>.company>.ph,.ws>.team>.ph:not(:has(+.role)){margin-bottom:9px;border-bottom:1px solid var(--hair)}
+.ws>.p>.fd>.top{display:contents}.ws>.p>.fd .top .nm{grid-column:1;grid-row:1/span 5;display:block}
+.ws>.p>.fd .top .k{font-size:15px;color:var(--mut)}
+.ws>.p>.fd>:not(.top){grid-column:2}
+.ws>.p>.fd>.v{margin:0;font-size:15px;font-weight:400;line-height:1.5;overflow-wrap:break-word}.ws>.p>.fd>.v small{font-size:13px}
+/* what no page confirmed stands under its own name, with the reason where the source would be (S-empty-state, P-empty-states) */
+.fd .note{font-size:13px;line-height:1.5;color:var(--mut)}.fd .note a,.fd .note .rt{color:inherit;font-size:13px}.fd .nc{padding:4px 0 0}
+.fd .ages,.fd div.q{margin-left:0}
+/* the open roles as a headed table: sales first with its parts stepped in, what is in neither group named and last, then the total
+   (S-data-table, S-ordered-bar, P-instead-headers-and-alignment; E-propublica-nonprofit, sources of revenue with percent of total) */
+.ws>.p>.fd.role{display:block;padding:0;border:0}
+.role table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+.role th,.role td{padding:9px 0;border-top:1px solid var(--hair);text-align:left;font-weight:400;vertical-align:baseline}
+.role td:nth-child(2){width:5.5em;text-align:right}.role td:nth-child(3),.role th:nth-child(3){width:46%;padding-left:28px;white-space:nowrap}
+.role thead th{color:var(--mut)}.role thead th:nth-child(2){text-align:right}
+.role tr.part th{padding-left:20px}.role tr.part th,.role tr.part td{padding-top:2px;border-top:0}
+.role tr.all th,.role tr.all td{font-weight:600;border-top-color:var(--ink);border-bottom:1px solid var(--hair)}
+.role i{display:inline-block;height:9px;margin-right:8px;background:var(--mut);vertical-align:0}.role .part i{height:5px;vertical-align:2px}
+.role .mk a[data-src]{line-height:24px;font-size:15px;color:var(--acc)}
+.role .id{display:none}
+.role .src{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}.role .src+.src{margin-top:2px}.role .src .mk{font-weight:400}.role .src .mk a{font-size:13px;line-height:24px;color:inherit}
+.role .src .rt{font-size:13px;color:inherit}.role .src .rt:hover{color:var(--acc)}
+tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
+@media(max-width:960px){.take{grid-template-columns:minmax(0,1fr)}.ans p:not(.do){font-size:52px}
+  .ws{grid-template-columns:minmax(0,1fr);grid-template-areas:"reads" "fx" "company" "more" "team" "log";grid-template-rows:none}.ws>.team{margin-top:36px}}
+@media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}.cl>.hl.half{grid-column:1}
+  .ws .p.reads{grid-template-columns:minmax(0,1fr)}.p.reads>.ph,.cl{grid-column:1;grid-row:auto}}
+@media(max-width:640px){:root{--sec:48px}
+  /* UX v7 p01: large gaps shrink, small ones stay (V-LAY-05); the figures open the facts, the answer and the read stay with the name */
+  .ws{grid-template-areas:"reads" "fx" "low" "company" "more" "team" "log"}.low{grid-area:low;margin:0 0 28px}.low .strip{margin:0;padding:0;border:0}
+  .strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+  .look{gap:8px 12px;padding:14px 0 14px}.look label{flex-basis:100%}.look input{flex:1 1 0}.look .what{margin:2px 0 0}.hd{padding:16px 16px 18px;margin:12px 0 var(--sec)}.hd h1{font-size:24px}.hd .t{top:16px;right:16px}
+  .take{gap:16px;margin-top:22px}.ans p:not(.do){font-size:40px}.ans .do{font-size:24px}.mast b{font-size:20px}
+  .hl .pt{font-size:26px}.reads.poor .hl .pt{font-size:21px}.hl .kpi{margin-right:140px;line-height:1.3;padding:3px 0}.cx,.hl>.xr{margin-left:16px}
+  .cx .act,.ws>.p>.fd{grid-template-columns:7em minmax(0,1fr);column-gap:12px}.cx .act{margin-left:-16px;padding:14px 14px 16px}
+  .role td:nth-child(3),.role th:nth-child(3){width:34%;padding-left:16px}.role td:nth-child(2){width:3.5em}}
+</style></head><body>
+<header class="mast"><div class="in"><b>Account briefs for sales reps</b></div></header>
+<main class="w">
+<form id="f" class="look"><label for="u">Company website</label><input id="u" placeholder="monaco.com" autocomplete="off" required aria-describedby="uh"><button id="b" class="btn">Look up</button><p class="what" id="uh">Type a company’s website to get a sales brief.</p></form>
 <div id="out"></div>
-</div>
+</main>
+<dialog id="dw" class="dw" aria-labelledby="dwh"><div class="in"><div class="dh"><h2 id="dwh" tabindex="-1"></h2><button type="button" class="x" id="dwx">Close</button></div><div id="dwb"></div></div></dialog>
+<div id="tip" class="tip" role="status" data-strength-why hidden></div>
 <script>window.API_BASE = "https://http--monaco-demo--xg2qtxqn8v9t.code.run";</script>
 <script>
 const API = window.API_BASE || "";
-const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-let timer;
-const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on the page it cites" : !c.mentions_company ? "the page doesn't name the company" : "the quote doesn't say this";
-// the furthest-checked citation that failed, so the reason matches the backend's (state-machine.md, S_CARD)
-const RANK = c => c.check_error ? 3 : c.on_page ? 2 : c.read ? 1 : 0;
-const worst = cs => cs.filter(c => !c.supports).sort((a, b) => RANK(b) - RANK(a))[0];
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const clip = (x, n) => { x = String(x); return x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + "..." : x; };
+const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const add = (p, ...k) => { p.append(...k.filter(x => x != null)); return p; };
+let timer, ticker, started = 0, prog = "", tickUp = null, meter = null, writing = false, LANDED = null;   // LANDED: fields already shown done during a live lookup
 const TIMEOUT = window.TRY_TIMEOUT_MS || 180000;
 const LOST = "Lost the connection to the demo. Try again in a moment.";
+const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on its cited page" : !c.mentions_company ? "the cited page doesn't name the company" : c.guard_ok === false ? (c.guard_why || "the quote doesn't say this") : "the quote doesn't say this";
+const CODE = c => c.check_error ? "check_error" : !c.read ? "unread" : !c.on_page ? "not_on_page" : !c.mentions_company ? "no_mention" : "not_support";
+const RANK = c => c.check_error ? 3 : c.on_page ? 2 : c.read ? 1 : 0;
+const worst = cs => cs.filter(c => !c.supports).sort((a, b) => RANK(b) - RANK(a))[0];
+const STATE = { checked: ["ok", "Source checked"], unconfirmed: ["fl", "Not confirmed"], not_found: ["nf", "Not found"], failed: ["nx", "Couldn't finish"], running: ["nf looking", "Looking"] };
+const STRIP = ["stage", "amount", "round_date", "crm", "headcount"];   // E-ft-tearsheet: the headline figures sit in the company header strip
+const PANELS = [["company", "Company", ["investors", "trigger", "sales_leader", "gtm_tools"]], ["team", "Hiring", ["roles", "sales_hires"]]];   // the rest, as key statistics
+function sayParts(t) {   // D-concl-say: the rep's opening line; the words quoted from the account render as <q>
+  return String(t || "").split(/["\u201c\u201d]/).map((x, i) => i % 2 ? el("q", null, x) : document.createTextNode(x));
+}
 async function getJSON(url, opts) {   // any network error, non-OK status or non-JSON body is one outcome (O10) unless it carries a message
   let r; try { r = await fetch(url, opts); } catch { return { lost: true }; }
   let j = null; try { j = await r.json(); } catch {}
   if (r.ok && j) return { j };
   if (j && typeof j.detail === "string" && r.status !== 404) return { msg: j.detail };
-  return { lost: true };
+  return r.status === 404 ? { lost: true, missing: true } : { lost: true };
 }
-function stop(msg) { $("out").append(el("p", "err", msg)); $("b").disabled = false; }
-function card(f, name) {
-  const d = el("div", "card"); d.append(el("div", "f", f.field));
-  if (f.status !== "completed") { d.append(el("div", "v dots", "Looking")); return d; }
-  if (f.outcome === "failed") { d.append(el("div", "v", "Couldn't finish"), el("div", "s mut", "A model call failed. Try again.")); return d; }
-  const v = f.value || {}, cs = v.citations || [];
-  if (!v.value) { d.append(el("div", "v", "Not found"), el("div", "s mut", "No public page stated it, so it left the field blank instead of guessing.")); return d; }
-  d.append(el("div", "v", v.value));
-  const good = cs.find(c => c.supports), bad = worst(cs);
-  if (v.state === "checked" && good) {
-    d.append(el("div", "s ok", "Source checked: the quote is on the page and says this."));
-    d.append(el("blockquote", null, good.quote));
-  } else {
-    d.append(el("div", "s warn", bad ? `Flagged: ${WHY(bad)}.` : "Flagged: no source backs this."));
-    if (bad) d.append(el("blockquote", null, bad.quote));
-  }
-  const c = good || bad; if (c && /^https?:\/\//.test(c.url)) { const a = el("a", "src", "Open " + (c.domain || "source")); a.href = c.url; a.target = "_blank"; a.rel = "noopener"; d.append(a); }
+// PR10/PR16: show elapsed seconds and the measured usual time (gate/requirements.md PR16)
+// PR10/PR16 plus fields done: the count of finished fields is the progress, the button says it is busy
+function busy(label) { const b = $("b"); b.disabled = !!label; b.textContent = label || "Look up"; hint(); }
+const hint = () => $("f").classList.toggle("has", $("b").disabled || !!$("out").querySelector(".hd"));   // runs-v27: what to type is said only while there is no brief
+function tickOn(saved) { const t = el("p", "tick"), tx = el("span"); t.id = "tick"; tx.setAttribute("aria-live", "polite"); t.append(tx); const m = el("div", "ring"); m.id = "ring"; m.setAttribute("aria-hidden", "true"); m.innerHTML = '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5"/><circle class="arc" cx="15" cy="15" r="13.5" pathLength="100" transform="rotate(-90 15 15)"/></svg>'; $("out").before(t, m); prog = ""; meter = null; writing = false;
+  tickUp = () => { const s = Math.round((Date.now() - started) / 1000);
+    tx.textContent = writing ? `Writing the conclusions: ${s} s so far${prog}.` : saved ? `Loading the saved lookup: ${s} s${prog}.` : `Looking it up: ${s} s${prog}. A lookup usually takes 20 to 35 seconds.`; };
+  tickUp(); ticker = setInterval(tickUp, 1000); }
+function tickOff() { clearInterval(ticker); tickUp = null; for (const id of ["tick", "ring"]) { const t = $(id); if (t) t.remove(); } }
+function stop(msg) {   // the error sits directly under the field and names the website; an older brief comes back to full contrast under one line that names it (UX v7 p07)
+  tickOff(); const o = $("out"); o.removeAttribute("aria-busy");
+  o.querySelectorAll('[data-state="running"] [data-state-label]').forEach(x => { const c = x.closest(".fd");   // runs-v14 finding 17: no dots once polling has stopped
+    x.className = "nf mk"; x.replaceChildren(defBtn("Stopped", "st", false, null, `${c.querySelector(".id").textContent} ${c.querySelector(".k").textContent}`)); });
+  const u = $("u").value.trim(), e = el("p", "err", u ? `Couldn't look up ${u}: ${msg}` : msg); e.setAttribute("role", "alert");
+  const was = o.classList.contains("stale") && o.querySelector(".hd h1"); o.classList.remove("stale");   // dimmed only while a lookup runs
+  o.prepend(e, ...(was ? [el("p", "kept", `Below is the earlier brief for ${was.textContent} (${BRIEF}).`)] : [])); busy(null); }
+const money = v => { const n = Number(String(v).replace(/[$,\s]/g, "")); if (!isFinite(n) || n <= 0) return String(v);
+  return n >= 1e9 ? `$${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${+(n / 1e3).toFixed(0)}K` : `$${n}`; };
+const pdate = v => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(v || "")); return m ? new Date(+m[1], +m[2] - 1, +(m[3] || 1)) : null; };
+const counts = v => { const out = []; for (const p of String(v || "").split(/[;\n]/).map(s => s.trim()).filter(Boolean)) {
+  const m = /^([A-Za-z][A-Za-z /&-]*?)\s*:\s*(\d+)$/.exec(p); if (!m) return null; out.push([m[1], +m[2]]); } return out.length ? out : null; };
+// UX v8 (6 of 12 users, "Other what?"): a select value of Other shows what the source says it is, wherever the value shows
+const shownVal = v => { const o = v && v.other_is ? String(v.other_is) : ""; return o ? o[0].toUpperCase() + o.slice(1) : String((v || {}).value ?? ""); };
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return String(u || ""); } };
+// one shared source drawer (O-andrew-disclosure-layer): every S-link keeps its real href and opens the drawer on a plain click
+let HOSTN = {};
+const srcName = (u, d) => { if (LAST_BOARD[u]) return hostOf(LAST_BOARD[u]);   // a job board goes by its public address; the data feed behind it is ours
+  const h = d || hostOf(u); if ((HOSTN[h] || 0) < 2) return h; try { const seg = new URL(u).pathname.split("/").filter(Boolean)[0]; return seg ? `${h}/${seg}` : h; } catch { return h; } };
+function srcLink(c, S, f, mode) { const s = S[c.url], host = srcName(c.url, c.domain), id = s ? s.id : "";
+  const a = el("a", null, host + (mode === "nc" ? " not counted" : ""));   // runs-v14 finding 31: no S-number on the surface; the drawer keeps it
+  a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.dataset.src = c.url; if (f) a.dataset.f = f.key; a.setAttribute("aria-haspopup", "dialog");
+  a.setAttribute("aria-label", `${host}, ${mode === "nc" ? "not counted, show why" : "show the quote in context"}`); return a; }
+function markLink(c, S, f) {   // UX v6 p02: "Source checked" opens the quote it names; the host is in its accessible name
+  const a = el("a"), NS = "http://www.w3.org/2000/svg", w = document.createElementNS(NS, "svg"), wt = document.createElementNS(NS, "title");
+  wt.textContent = "Source checked"; w.append(wt); w.setAttribute("class", "sr"); w.setAttribute("role", "img"); w.dataset.stateLabel = ""; a.append(w, srcName(c.url, c.domain)); a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.dataset.src = c.url; a.dataset.f = f.key;
+  a.setAttribute("aria-haspopup", "dialog"); a.setAttribute("aria-label", `${srcName(c.url, c.domain)}, source checked for ${f.label} ${f.field}, show the quote`); return a; }   // critic 20261214-183702: the source host replaces the dot (V-TYPE-029, E-owid-table)
+const DEF = { inf: "Inference: a guess drawn from the checked facts above.",
+  ok: "Source checked: the quote is on its cited page and backs this value.",
+  fl: "Not confirmed: no quote on a page that opened backs this value, so the page leaves it out. The Check log lists it with its reason.",
+  nf: "Not found: no page gave a value for this field.", st: "Stopped: this field didn't finish before the lookup stopped.", nx: "Couldn't finish: the lookup for this field failed. Run it again.",
+  cf: "Conflict: two checked pages give different values.",
+  Strong: "Strong evidence: two or more checked facts, each backed by two or more pages.",
+  Medium: "Medium evidence: two or more checked facts, at least one backed by a single page.",
+  Weak: "Weak evidence: a cited fact is not confirmed, only one fact is checked, or every fact comes from one page." };
+// UX v5 p10: a screen reader heard "Medium, button" and "Source checked, button" with no owner; ctx names what the word belongs to
+function defBtn(text, key, quiet, why, ctx) { const b = el("button", "sw"); b.type = "button"; if (ctx) b.setAttribute("aria-label", `${text}, ${ctx}: what this means`); b.dataset.def = key; if (why) b.dataset.why = why; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "tip");
+  if (quiet) b.append(el("span", "sr", text)); else b.textContent = text; return b; }
+const DATE = /(\d{4})-(\d{2})(?:-(\d{2}))?/;
+const MONEY = /\$\d+(?:[.,]\d+)*(?:\s?[MBK]\b)?/, MONEY_G = new RegExp(MONEY.source, "g");
+let LOOKED = Date.now();   // the lookup day: posting ages count from it, as the conclusions do (UX v7 p11: 4 days beside 5)
+let LAST_BOARD = {};   // data feed url: the readable job board page
+let SHOWN = {}, AGES = {}, NOTES = {}, BRIEF = "";   // NOTES: an unconfirmed field's note as the conclusions word it, by field label
+   // each card's shown state mark [class, word], so a can't-say blocker can repeat the card's own mark
+function agesText(titles) {   // one sentence, the same on the card and over the dated list in the panel
+  const ds = titles.map(t => t && t.posted).filter(Boolean).map(d => Math.max(0, Math.floor((LOOKED - Date.parse(d + "T00:00:00Z")) / 864e5))).sort((x, y) => x - y);
+  if (!ds.length) return ""; const n = ds.filter(x => x <= 30).length;   // ads without a date are named as such, so this count never looks at odds with the number of ads
+  return `${ds.length < titles.length ? `of the ${ds.length} with a posting date, ${n || "none"} ${n === 1 ? "is" : "are"} from` : `${n} of ${ds.length} posted in`} the last 30 days; newest ${pl(ds[0], "day")} ago, oldest ${pl(ds[ds.length - 1], "day")} ago`; }
+const SALES = ["Sales/AE", "SDR/BDR", "RevOps"];
+const gap = f => f.state === "not_found" || (f.state === "unconfirmed" && !partOf(f));   // nothing to show: the field is a question for them
+const partWord = f => partOf(f) === "date" ? "date not confirmed" : f.key === "trigger" && /\bacqui/i.test(String((f.value || {}).value)) ? "price not confirmed" : "amount not confirmed";   // says what is in doubt, not that a part is
+const cap = t => t[0].toUpperCase() + t.slice(1);
+function partOf(f) {   // only one part of the value failed its check: that part is left out and the rest stands
+  const v = f.value || {}, bad = worst(v.citations || []), w = (bad && bad.guard_why) || "";
+  if (f.state !== "unconfirmed" || !v.value) return null;
+  return /amount/i.test(w) && MONEY.test(String(v.value)) ? "amount" : f.key === "sales_leader" && /\bdate\b/i.test(w) && DATE.test(String(v.value)) ? "date" : null;
+}
+const WANT = { headcount: "a figure", amount: "a figure", roles: "a count", sales_hires: "a count", round_date: "a date", investors: "a name", sales_leader: "a name", gtm_tools: "any of them" };
+function gapBox(f, S) {   // a field with nothing to show: its name, the state in words, and why (S-empty-state); never the unbacked value itself
+  const v = f.value || {}, [k, word] = STATE[f.state], d = el("div", "fd none"), bad = worst(v.citations || []), rd = f.state === "not_found" && v.also_read || []; SHOWN[f.key] = [k, word];
+  d.id = "f-" + f.key; d.tabIndex = -1; d.dataset.state = f.state;
+  const st = el("div", "v", word), nt = el("div", "note"), want = WANT[f.key] || "an answer"; st.dataset.stateLabel = "";
+  if (f.state === "unconfirmed") nt.textContent = bad && bad.check_error ? "The check of its source didn\u2019t finish." : `No source backs ${want}.`;
+  else { const hs = {}; rd.forEach(u => { const h = hostOf(u); hs[h] = (hs[h] || 0) + 1; }); const ns = Object.entries(hs).map(([h, n]) => n > 1 ? `${h} (${n} pages)` : h);   // UX v7 p12: where it looked
+    nt.textContent = rd.length ? `${rd.length === 1 ? "The page" : `None of the ${rd.length} pages`} we read ${rd.length === 1 ? "doesn\u2019t give" : "gives"} ${want}: ${ns.slice(0, 3).join(", ")}${ns.length > 3 ? ` and ${ns.length - 3} more` : ""}.` : `No page we read gives ${want}.`; }
+  add(d, add(el("div", "top"), add(el("div", "nm"), el("div", "id", f.label || ""), el("span", "k", f.field))), st, nt);
+  if (f.state === "unconfirmed" && NOTES[f.label]) {   // UX v8 p07: Who to contact sends the reader here for the name, so the note is repeated word for word
+    const n2 = el("div", "note", NOTES[f.label] + " "); n2.dataset.note = "";
+    if (bad) { const a = srcLink(bad, S, f, "nc"); a.textContent = "See the quote"; a.setAttribute("aria-label", `See the quote from ${srcName(bad.url, bad.domain)}, not counted`); n2.append(a); }
+    d.append(n2); }
   return d;
 }
+// open roles. Sales hires divides the Sales row when its parts add up to it, so it is a group of rows in the same table; otherwise it is a table of its own
+const ROLE = { AE: "Account executives", SDR: "Sales development", RevOps: "Revenue operations" };
+function roleRow(name, n, base, cls) {
+  const th = add(el("th"), name), td = el("td"), pc = base ? Math.round(n / base * 100) : 0; th.scope = "row";
+  if (n && base) { const i = el("i"); i.style.width = `${pc * .72}%`; td.append(i, `${pc}%`); }
+  return add(el("tr", cls), th, el("td", null, String(n)), td); }
+function salesRows(f, S, n, base) {
+  const b = el("tbody", "fd"), cs = (f.value || {}).citations || [], mk = markLink(cs.find(c => c.supports), S, f), w = el("span", "mk q ok"); b.id = "f-" + f.key; b.tabIndex = -1; b.dataset.state = "checked"; SHOWN[f.key] = ["ok", "Source checked"];
+  mk.lastChild.textContent = "Sales"; mk.setAttribute("aria-label", `Sales, see the ${pl(n, "sales ad")}, source checked for ${f.label} ${f.field}`); w.append(mk);   // the row's name opens its own ads (P-link-purpose)
+  const r0 = roleRow(w, n, base); r0.firstChild.prepend(el("span", "id", f.label || ""));
+  return add(b, r0, ...counts(f.value.value).map(([k, m]) => roleRow(ROLE[k] || k, m, base, "part"))); }
+function roleBox(d, f, S, stEl) {
+  const c = counts(f.value.value), tot = c.reduce((a, x) => a + x[1], 0), sub = f.split, cites = x => (x.value || {}).citations || [], all = f.key === "roles";
+  const t = el("table"), hr = el("tr"), tb = el("tbody"), ord = ["Sales", "Engineering"], at = n => n === "Other" ? 9 : (ord.indexOf(n) + 9) % 9 + (ord.includes(n) ? -9 : 0);
+  [f.field, "Open", "Share of all"].forEach(h => { const th = el("th", null, h); th.scope = "col"; hr.append(th); });
+  d.classList.add("role"); d.querySelector(".nm .k").remove(); add(t, add(el("thead"), hr));
+  if (sub) { sub.part = salesRows(sub, S, c.find(x => x[0] === "Sales")[1], tot); t.append(sub.part); }
+  const rest = all && c.some(x => x[0] === "Sales") && c.some(x => x[0] === "Engineering") ? "Neither sales nor engineering" : "Other roles";
+  [...c].filter(x => !(sub && x[0] === "Sales")).sort((x, y) => at(x[0]) - at(y[0])).forEach(([n, k]) => tb.append(roleRow(n === "Other" ? rest : ROLE[n] || n, k, tot)));
+  tb.append(roleRow(all ? "All open roles" : "All sales roles", tot, 0, "all")); t.append(tb); d.append(t);
+  // D-time (Andrew 2026-12-14): how long ago the counted postings went up, from the lookup day; then what the ads say, then where the counts come from
+  const s = sub || f, ag = agesText(cites(s).flatMap(x => x.titles || [])), jd = cites(s).map(x => x.jd).find(Boolean) || cites(f).map(x => x.jd).find(Boolean), p = el("p", "src"), q = el("p", "src");
+  if (ag) { const line = sub ? "Sales ads: " + ag : ag[0].toUpperCase() + ag.slice(1), e = el("span", null, line + ". "); e.dataset.ages = ""; p.append(e); }
+  if (jd && jd.terms && jd.terms.length) { const jb = el("button", "rt", "Words the sales ads use"); jb.type = "button"; jb.dataset.jd = ""; jb.setAttribute("aria-haspopup", "dialog");   // D-jd; runs-v27: the tally sits behind one control (V-EMP-23)
+    jb.setAttribute("aria-label", `Words the sales ads use, with quotes, for ${s.label} ${s.field}`); jb.onclick = () => openJd(jd, jb); p.append(jb); }
+  q.append("Source: ", stEl);
+  const past = [f, sub].filter(x => x && cites(x).some(y => y.history && (y.history.snapshots || []).length));   // D-history: the Internet Archive's dated copies of this board, and roles closed since
+  past.forEach((x, i) => { const h = cites(x).map(y => y.history).find(Boolean), since = new Date(h.snapshots[0].date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    const b = el("button", "rt", x.key === "sales_hires" ? "sales roles" : "all roles"); b.type = "button"; b.dataset.hist = x.key; b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-label", `Earlier counts since ${since}, ${b.textContent}, for ${x.label} ${x.field}`); b.onclick = () => openHist(x, b); q.append(i ? ", " : `. Earlier counts, since ${since}: `, b); });
+  if (p.childNodes.length) d.append(p); d.append(q);
+  return d;
+}
+function fieldBox(f, S, C, monthsAgo, done) {
+  if (f.part) return f.part;
+  if (done && gap(f)) return gapBox(f, S);
+  const st = f.state || (f.status !== "completed" ? "running" : f.outcome === "failed" ? "failed" : (f.value || {}).state || "not_found");
+  const v = f.value || {}, cs = v.citations || [];
+  const d = el("div", "fd" + (st === "unconfirmed" ? " flag" + (cs.length ? "" : " unbacked") : st === "checked" ? "" : " none")); d.id = "f-" + (f.key || f.field); d.tabIndex = -1;
+  const conf = C[f.key]; d.dataset.state = conf && st === "checked" ? "conflict" : st;
+  const good = cs.find(c => c.supports), bad = worst(cs);
+  // runs-v14 finding 0 / 26: a flag that is only about the amount strikes the amount and says so; the event stays in ink
+  const part = partOf(f), amtFlag = !!part;
+  const lab = conf && st === "checked" ? ["cf", "Conflict " + conf] : STATE[st] || STATE.not_found;   // attack round 1: no "Amount flagged" stamp; the strike shows which part
+  const stEl = el("span", lab[0] + " mk"); stEl.dataset.stateLabel = "";
+  if (st === "running") stEl.textContent = lab[1];
+  else if (st === "checked" && good && !conf) { stEl.classList.add("q"); delete stEl.dataset.stateLabel; stEl.append(markLink(good, S, f)); }   // UX v6 p02: the checked mark opens its quote, one click
+  else { const nb = defBtn(lab[1], lab[0], false, null, `${f.label || ""} ${f.field}`.trim()), rd = st === "not_found" && v.also_read || [];
+    if (rd.length) { const hs = {}; rd.forEach(u => { const h = hostOf(u); hs[h] = (hs[h] || 0) + 1; });   // UX v7 p12: where it looked, not the same two words again (S-empty-state)
+      nb.dataset.body = `No value for this field on the ${pl(rd.length, "page")} read: ${Object.entries(hs).map(([h, n]) => n > 1 ? `${h} (${n} pages)` : h).join(", ")}.`; }
+    stEl.append(nb); }
+  SHOWN[f.key] = [lab[0], lab[1]];
+  // runs-v14: no "Conclusion N" back-link on the card; the conclusion's Rests on line is the one edge, lit on hover or focus
+  const nm = add(el("div", "nm"), el("div", "id", f.label || ""), el("span", "k", f.field)), top = add(el("div", "top"), nm, stEl); d.append(top);   // critic 20261214-183702: the state sits in the value column (S-key-value-summary-list)   // the mark follows the label until a short value takes it
+  if (st === "running") return d;
+  if (st === "failed") { const rb = el("button", "rt", "Run the lookup again"); rb.type = "button"; rb.onclick = () => $("f").requestSubmit();
+    d.append(add(el("div", "q"), "This field didn't finish. ", rb)); return d; }
+  if (!v.value) return d;
+  if (st === "unconfirmed" && !amtFlag) return d;   // Andrew 2026-12-14: a value no source backs is not shown; the Check log lists it
+  if (amtFlag) { SHOWN[f.key] = ["fl", partWord(f)]; stEl.className = "mk q ok"; delete stEl.dataset.stateLabel;   // the row links its source like the others; the drawer opens on what that source doesn't say
+    const a = srcLink(bad, S, f), w = el("span", "sr", cap(partWord(f))); w.dataset.stateLabel = ""; a.prepend(w); a.setAttribute("aria-label", `${srcName(bad.url, bad.domain)}, ${partWord(f)} for ${f.label} ${f.field}, show the quote`); stEl.replaceChildren(a); }
+  if ((f.key === "roles" || f.key === "sales_hires") && counts(v.value)) return roleBox(d, f, S, stEl);
+  const val = el("div", "v");
+  const struck = t => amtFlag ? [String(t).replace(part === "date" ? DATE : MONEY_G, "").replace(/,\s*,/g, ",").replace(/\s+,/g, ",").replace(/^\s*,\s*|\s*,\s*$/g, "").trim()] : [String(t)];   // Andrew 2026-12-14: an unbacked amount is left out, not struck
+  const nwd = ps => ps.flatMap(p => typeof p !== "string" ? [p] : p.split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => i % 2 ? el("span", "nw", x) : x));   // a date never breaks at its hyphen
+  if (f.key === "amount") val.textContent = money(v.value);
+  else if (f.key === "round_date" || (f.key === "trigger" && DATE.test(v.value) && !f.same)) { val.append(...nwd(struck(v.value))); const m = monthsAgo(pdate(DATE.exec(v.value)[0])); if (m != null) val.append(" ", el("small", null, `${pl(m, "month")} ago`)); }
+  else if (f.same) val.textContent = "The last round";   // O-andrew-restating-panel: the figures are in the strip
+  else if (f.key === "stage" && v.value === "Series C or later" && st === "checked") {   // the claim names the round its checked quote names; the bucket stays beside it
+    const qt = (f.shown_quote && f.shown_quote.text) || ((cs.find(c => c.supports) || {}).quote) || "", r = /\bSeries ([C-K])\b/.exec(qt);
+    val.textContent = r ? `Series ${r[1]}` : v.value;   // runs-v14 finding 29: the cohort bucket stays on the cohort strip
+  } else val.append(...nwd(struck(shownVal(v))));
+  d.append(val);
+  if (val.textContent.length > 48) val.classList.add("long");
+  // UX v8: the source link sits under the value in every row that has one, long or short (P-internal-external-consistency, S-key-value-summary-list)
+  val.after(stEl);
+  if (st === "checked" && good) {
+    // runs-v14 findings 2 / 24 / 41 (O-andrew-disclosure-layer): a checked card shows value and mark only; the quote, the other
+    // sources and the ones not counted open in the shared drawer from the mark. A conflict shows both pages that disagree.
+    if (conf) { const q = add(el("div", "q"), srcLink(good, S, f)); cs.filter(c => c.supports && c.url !== good.url).forEach(c => q.append(", ", srcLink(c, S, f))); d.append(q); }
+  }
+  return d;
+}
+function panel(cls, title, right) { const s = el("section", "p " + cls); const h = add(el("div", "ph"), el("h2", null, title)); if (right) h.append(el("span", "r", right)); s.append(h); return s; }
+const gauge = b => add(el("b"), b, " evidence");   // UX v8 p05/p09: the word and what it rates are one phrase (S-evidence-ladder, S-status-legend-with-text, P-same-words-same-meaning)
+const dated = t => String(t).split(/(\d{4}-\d{2}-\d{2})/).map((x, i) => i % 2 ? el("span", "nw", x) : x);
+function fref(key, label) { const a = el("a", null, label); a.href = "#f-" + key; return a; }
+function because(t, r) {   // the facts a conclusion rests on, by name only: each value is on its card, one click away (D-concl links kept)
+  const w = el("div", "why", "Rests on "), byLabel = {}, coh = []; r.fields.forEach(f => { byLabel[f.label] = f; });
+  let at = 0, n = 0; const re = /\[(F\d+|cohort:[a-z_]+)\]/g; let m;
+  while ((m = re.exec(t))) {
+    const f = byLabel[m[1]], part = t.slice(at, m.index).replace(/^;\s*/, "").trim(); at = re.lastIndex;
+    if (!f) { const k = m[1].slice(7), a = el("a", null, (part.split(",")[0] || "cohort").replace(/:.*$/, "")); a.href = "#coh-" + k; coh.push(a); continue; }
+    if (n++) w.append(", ");
+    w.append(fref(f.key, f.field));
+    if (AGES[f.key]) w.append(` (${AGES[f.key]})`);   // runs-v14 finding 9: the age of a dated fact sits next to the conclusion that rests on it
+  }
+  // runs-v14 finding 1: a cohort does not count toward strength, so it is named apart from what the conclusion rests on
+  coh.forEach((a, i) => w.append(i ? ", " : "; compared with the ", a));
+  return w;
+}
+function whoTo(c, r, first) {   // who_note: a name the source page gives that isn't confirmed; quieter than the role, with the same fact link as Rests on (V-EMP-01, V-TYPE-029)
+  const d = el("dd", null, c.who[0].toUpperCase() + c.who.slice(1) + "."), n = first ? c.who_note : null, f = n && r.fields.find(x => x.label === n.cite);
+  return n && n.text ? add(d, " ", add(el("span", "wn"), n.text, f ? " " : null, f ? fref(f.key, f.field) : null)) : d;
+}
+const web = u => /^https?:\/\//i.test(u || "") ? u : null;
+const rt = (text, label, fn) => { const b = el("button", "rt", text); b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-label", `${text}${label}`); b.onclick = () => fn(b); return b; };
+// what acting on a headline is for, said as a purpose: "Reply rate" alone read as a topic
+const AIM = { "reply rate": "To raise reply rate", "meetings booked": "To book more meetings", "opportunities created": "To create more opportunities", "opportunity conversion": "To convert more opportunities" };
+const aim = k => AIM[k] || (k ? k[0].toUpperCase() + k.slice(1) : "");
+const FIT = { good: "Yes", partial: "Yes, through one team", poor: "Probably not" };
+function take(r) {   // the answer and the read of the company, in the band; every part can be null, and older rows have neither
+  const v = r.reading || {}, f = v.fit && FIT[v.fit.verdict] && v.fit.why ? v.fit : null; if (!f && !v.text) return null;
+  const t = el("div", f && v.text ? "take" : "take alone");
+  if (f) { const a = add(el("section", "ans"), el("h2", null, "Worth selling to?"), el("p", null, FIT[f.verdict]), f.verdict === "poor" ? el("p", "do", "Put this time into another account first.") : null), b = add(el("div", "fit"), el("p", null, f.why)); t.dataset.fit = f.verdict;
+    if (f.quote) b.append(rt("See the quote", ` behind ${FIT[f.verdict].toLowerCase()}`, o => openNote("Worth selling to?", [clueList([f], r)], o)));
+    t.append(a, b); }
+  if (v.text) { const b = add(el("section", "view"), el("h2", null, "What seems to be going on"), el("p", null, v.text));
+    if (v.other) b.append(rt("What else it could be", `, for ${r.name || "the company"} as a whole`, o => openNote("What else it could be", [add(el("section"), el("p", "say", v.other))], o)));
+    t.append(b); }
+  return t;
+}
+function clueList(cs, r) {   // each clue: what it shows, the words themselves, then the ad it came from or the fact card that holds it; clues from one ad share its line
+  const ul = el("ul", "clues"), src = c => c.url || c.label || c.title;
+  cs.forEach((c, i) => {
+    const li = el("li"), f = c.label && r.fields.find(x => x.label === c.label), next = cs[i + 1];
+    if (c.shows) li.append(el("p", null, c.shows + "."));
+    if (c.quote) li.append(el("blockquote", null, `\u201c${c.quote}\u201d`));
+    if (!(next && src(c) && src(next) === src(c))) {
+      const p = el("p", "from"), u = web(c.url);
+      if (u) { const a = el("a", null, c.title || hostOf(u)); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.append(newTab()); p.append(a); }
+      else if (f) p.append(fref(f.key, f.field)); else if (c.title) p.append(c.title);
+      if (c.posted) p.append(p.childNodes.length ? ", " : "", el("span", "nw", `posted ${c.posted}`));
+      if (p.childNodes.length) li.append(p); }
+    ul.append(li); });
+  return add(el("section"), ul);
+}
+function openNote(title, parts, opener) { $("dwh").textContent = title; $("dwb").replaceChildren(...parts.filter(Boolean)); dwShow(opener); }
+function why(c, r, i) {   // the evidence belongs to its conclusion in the document, closed; the one control under the claim shows it in the drawer
+  const part = (h, ...t) => t.some(Boolean) ? add(el("section"), el("h3", null, h), ...t.filter(Boolean).map(x => el("p", "say", x))) : null;
+  const sep = c.separates && !/^open: nothing public separates them\.?$/i.test(c.separates.trim()) ? c.separates : null;   // the gauge already says nothing public rules the other reading out
+  const body = add(el("div"), c.reasoning ? add(el("section"), el("p", "say", c.reasoning)) : null, clueList(c.clues, r), part("What else it could be", c.rival, sep),
+    part("What would settle it", c.confirm)); body.hidden = true;
+  return add(el("div", "whyb"), rt("Why we think so, and what else it could be", `, conclusion ${i + 1}`, o => openNote("Why we think so", [...body.cloneNode(true).children], o)), body);
+}
+function openJd(jd, opener) {
+  openNote("Words the sales ads use", [add(el("section"), el("p", "nt", `How many of the ${pl(jd.n_open, "open sales ad")}${jd.n_closed ? ` and ${jd.n_closed} closed` : ""} use each word.`)),
+    ...jd.terms.map(t => { const s = add(el("section", "jdt"), el("h3", null, `${t.term === "board pay range" ? "pay ranges" : t.term} (${t.open}${t.closed ? ` and ${t.closed} closed` : ""})`));
+      t.quotes.forEach(q => { const a = el("a", null, `${q.title}${q.open ? "" : ", closed"}`), b = el("blockquote", null, `\u201c${q.quote}\u201d `); if (web(q.url)) { a.href = q.url; a.target = "_blank"; a.rel = "noopener"; } s.append(add(b, a)); });
+      return s; })], opener);
+}
+function cantSay(r) {   // each thing that can't be said yet, then the field that blocks it, said once
+  const nc = r.reads.filter(x => x.status === "not_concluded"), cant = r.cant_say || []; if (!nc.length && !cant.length) return null;
+  const ul = el("ul"), seen = new Set(), byLabel = {}, parts = {}; r.fields.forEach(f => { byLabel[f.label] = f; });
+  nc.forEach(x => String(x.reason || "").split(/;\s*/).filter(Boolean).forEach(part => {
+    const f = x.rests_on.find(c => part.startsWith(c.name)); if (f && !(f.key in parts)) parts[f.key] = { f, part }; }));
+  const block = (li, f, part) => { const id = f ? f.key : part; if (seen.has(id)) return; seen.add(id);
+    const b = el("span"); b.dataset.blocker = "";
+    const pf = f && r.fields.find(x => x.key === f.key);
+    if (pf && partOf(pf)) b.append(fref(f.key, f.name), `: ${partWord(pf)}`);
+    else if (f && part === null) b.append(fref(f.key, f.name), ` is ${(SHOWN[f.key] || ["nf", "Not found"])[1]}`);
+    else if (f && part.startsWith(f.name || "\u0000")) b.append(fref(f.key, f.name), part.slice(f.name.length));
+    else add(b, f ? fref(f.key, f.name) : null, f ? ": " : null, part);
+    li.append(b); };
+  cant.forEach(x => { const li = add(el("li"), x.what);
+    x.cites.map(l => byLabel[l]).filter(f => f && f.state !== "checked").forEach(f =>
+      block(li, { key: f.key, label: f.label, name: f.field }, parts[f.key] ? parts[f.key].part : null));
+    ul.append(li); });
+  // a rule's name is hidden when the can't-say items already name every field that blocks it (server: hidden, D-concl-covered)
+  nc.forEach(x => { const li = x.hidden ? null : add(el("li"), el("span", "rd no", x.question || x.name));   // UX v6 p04: "sales team with RevOps" read as a stray label
+    String(x.reason || "").split(/;\s*/).filter(Boolean).forEach(part => { const f = x.rests_on.find(c => part.startsWith(c.name));
+      const tgt = li || ul.lastElementChild || ul.appendChild(el("li")); block(tgt, f ? { key: f.key, label: f.label, name: f.name } : null, part); });
+    if (li) ul.append(li); });
+  const nb = add(el("div", "nc"), ul); nb.dataset.cantSay = ""; return nb;
+}
+// the heading says what the section is for, and holds against a no (S-layer-cake-headings)
+const approach = r => `${((r.reading || {}).fit || {}).verdict === "poor" ? "If you still" : "How to"} approach ${r.name || "them"}`;
+function readsPanel(r, cant) {
+  const s = panel("reads", approach(r), null), ft = (r.reading || {}).fit;
+  if (ft && FIT[ft.verdict] && ft.why) s.classList.add("judged", ft.verdict);
+  // D-concl-covered: a read whose fields a shown conclusion (or can't-say item) already cites is hidden, so nothing is said twice
+  const fired = r.reads.filter(x => x.status === "fired" && !x.hidden), cs = r.conclusions || [];
+  if (!cs.length && !fired.length && !cant && !r.reading) return null;
+  const cl = el("div", "cl"), xs = [];
+  // a note about a person shows once, on the first conclusion down the page that needs it (P-minimalist-signal, O-andrew-restating-panel)
+  const order = [...new Set([...(r.headlines || []).flatMap(h => (h.items || []).filter(i => !(h.also || []).includes(i))), ...cs.keys()])];
+  const noteAt = c => order.find(i => cs[i] && cs[i].who_note && c.who_note && cs[i].who_note.text === c.who_note.text);
+  cs.forEach((c, i) => {   // owner decision B: the words stay as served; the inference gets its own line and a visible "Inference" tag
+    const h = el("h3"), sk = String(c.strength), clues = (c.clues || []).length > 0;
+    if (c.fact && c.inference && `${c.fact} Inference: ${c.inference}.` === c.claim) {
+      const tag = defBtn("Inference", "inf", false, null, `conclusion ${i + 1}`); tag.append(el("span", "sr", ":"));
+      h.append(c.fact, " ", add(el("span", "inf"), tag, " ", el("i", null, c.inference + ".")));
+    } else h.textContent = c.claim;
+    // D-concl-parts (Andrew 2026-12-14): why now, who, what to say; each checked against the cited facts by the server
+    const act = c.why_now && c.who && c.say ? add(el("dl", "act"), el("dt", null, "Why now"), add(el("dd"), ...dated(c.why_now + ".")),
+      el("dt", null, "Who to contact"), whoTo(c, r, i === noteAt(c)),
+      el("dt", null, "What to say"), add(el("dd", "say"), ...sayParts(c.say))) : null;
+    if (act) act.dataset.parts = "";
+    const g = defBtn(sk, sk, false, c.strength_why, `evidence for conclusion ${i + 1}`); if (clues) g.dataset.body = `${sk} evidence: ${c.strength_why}.`;
+    // runs-v27: a conclusion with clues opens them, with its reasoning and the other reading; they carry the fact links, so Rests on is only for older rows
+    const ev = clues ? why(c, r, i) : because(c.because, r);
+    const x = add(el("div", "cx s-" + sk.toLowerCase()), add(el("div", "str"), gauge(g)), h, ev, act);
+    x.id = "c" + (i + 1); x.tabIndex = -1; x.dataset.strength = sk; xs[i] = x;
+    const lit = on => x.querySelectorAll('a[href^="#f-"]').forEach(a => { const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) t.classList.toggle("lit", on); });
+    x.addEventListener("mouseenter", () => lit(true)); x.addEventListener("mouseleave", () => lit(false));
+    x.addEventListener("focusin", () => lit(true)); x.addEventListener("focusout", () => lit(false));
+  });
+  // Andrew 2026-12-14: a headline per rep measure answers what the findings mean for it; its gauge is the average of theirs
+  const used = new Set();
+  const HL = r.headlines || [], home = {};   // a finding's main headline: the one that lists it in items but not in also
+  HL.forEach(hl => (hl.items || []).forEach(i => { if (!(hl.also || []).includes(i) && !(i in home)) home[i] = hl.kpi; }));
+  HL.forEach((hl, j) => {
+    const also = new Set(hl.also || []), its = (hl.items || []).filter(i => xs[i] && !also.has(i) && !used.has(i)), xr = (hl.items || []).filter(i => xs[i] && also.has(i));
+    if (!its.length && !xr.length) return;
+    const all = [...its, ...xr].sort((a, b) => a - b);
+    const sk = String(hl.strength), kp = String(hl.kpi || ""), g = defBtn(sk, sk, false, null, `evidence for the ${kp} headline, ${all.length === 1 ? "which rests on" : "the average of"} ${all.map(i => "conclusion " + (i + 1)).join(" and ")}`);
+    const one = all.length === 1 && cs[all[0]];   // UX v7 p06/p08: one finding has no average; the headline takes its strength and its reason
+    g.dataset.body = one ? `${DEF[sk] || sk + "."} Here, ${one.strength_why}.` : `${sk} evidence: the average of the findings under it. Here, ${hl.strength_why}.`;
+    const solo = one && its.length;
+    if (solo) {   // UX v8 p08: one finding, one gauge. It is the finding's own button, set on the line over the headline (.hl.one), so it is read once (O-andrew-restating-panel, S-evidence-ladder)
+      const b1 = xs[all[0]].querySelector(".str .sw"); if (!(one.clues || []).length) b1.dataset.body = g.dataset.body; b1.setAttribute("aria-label", `${sk} evidence for the ${kp} headline and its one finding, conclusion ${all[0] + 1}: what this means`); }
+    const sec = add(el("section", `hl s-${sk.toLowerCase()}${solo ? " one" : ""}`), add(el("div", "hhd"), el("p", "kpi", aim(kp)), el("h3", "pt", hl.point), solo ? null : add(el("div", "str"), gauge(g))));
+    sec.id = "hl" + (j + 1); sec.dataset.kpi = kp;
+    its.forEach(i => { used.add(i); sec.append(xs[i]); });
+    // Andrew 2026-12-14: a finding that also bears on this measure shows here as a cross-reference to its full entry, never a second copy
+    xr.forEach(i => { const c = cs[i], ck = String(c.strength), t = el("a", null, c.claim), h = home[i]; t.href = "#c" + (i + 1);
+      const row = add(el("div", "xr s-" + ck.toLowerCase()), one ? null : add(el("div", "str"), gauge(defBtn(ck, ck, false, c.strength_why, `evidence for conclusion ${i + 1}`))),
+        add(el("p", "xt"), t), h ? el("p", "xw", `In full under \u201c${aim(h)}\u201d`) : null);
+      row.dataset.also = String(i + 1); sec.append(row); });
+    cl.append(sec);
+  });
+  const hs = [...cl.children], n = hs.length; hs.forEach((x, i) => x.classList.toggle("half", i > 0 && !(i === n - 1 && n % 2 === 0)));   // the lead takes the row; the rest pair up, and an odd one out takes its own
+  xs.forEach((x, i) => { if (!used.has(i)) cl.append(x); });   // a finding under no headline still shows
+  fired.forEach((x, i) => {
+    const ch = el("div", "ch");
+    x.chain.forEach((c, j) => { if (j) ch.append(el("span", "plus", " + ")); const v = (r.fields.find(f => f.key === c.key) || {}).value; ch.append(fref(c.key, (r.fields.find(f => f.key === c.key) || {}).field || c.label), " ", v && v.other_is && c.text === v.value ? shownVal(v) : c.text); });
+    cl.append(add(el("div", "rd"), el("h3", null, x.title), ch));
+  });
+  if (cl.children.length) s.append(cl);
+  if (!cs.length) s.append(add(el("p", "none"), cant ? "Nothing to act on yet. These are still open:" : "Nothing to act on yet."));   // S-empty-state: what is missing stands where the conclusions would
+  if (!cs.length && cant) s.append(cant);
+  return s;
+}
+function more(cant, cmp, gaps) {   // fields with no value, then what they leave unanswered, closed (V-INT-38). How this account compares is in the Check log, beside its
+  // counts (O-andrew-meta-behind-control); here it stays the target of a conclusion that cites it, and opens when that link is followed
+  const w = el("div", "more"), hold = (id, ...k) => { const d = add(el("div"), ...k); d.id = id; w.append(d); return d; }, cs = Object.values(cmp);
+  if (cant && (cant.isConnected || cant.parentNode)) cant = null;
+  if (cant || gaps.length) { const b = el("button", "rt", "What stays open"); b.type = "button"; w.append(b); const d = hold("open-q", ...gaps, cant); b.setAttribute("aria-controls", d.id);
+    const set = on => { if (on) d.removeAttribute("hidden"); else d.setAttribute("hidden", "until-found"); b.setAttribute("aria-expanded", String(on)); }; set(false);
+    b.onclick = () => set(d.hasAttribute("hidden")); d.reveal = () => set(true); d.addEventListener("beforematch", () => set(true)); }
+  if (cs.length) { const d = hold("cmp", add(el("div", "cmps"), ...cs)); d.hidden = true; d.reveal = () => { d.hidden = false; }; }
+  return w.children.length ? w : null;
+}
+function timing(byKey) {   // the trigger card only: an axis would restate F3 and F10 (owner 2026-12-14)
+  const s = panel("time", "Timing", null); s.append(byKey.trigger.box); return s;
+}
+function cohort(r, byKey) {   // runs-v14 findings 8 / 10 / 30: each comparison sits under the field it compares, one line; the full counts are in Check log
+  const out = {};
+  for (const [k, c] of Object.entries(r.cohort || {})) {
+    const me = byKey[k] && byKey[k].f, mine = me && me.state === "checked" ? (me.value || {}).value : null, ck = c.states.checked || 0;
+    const rows = Object.entries(c.checked).sort((a, b) => b[1] - a[1]);
+    let line;
+    const nm = mine && shownVal(me.value);   // the cohort counts Other as one group, so a count keeps that name beside this account's own
+    if (mine) line = mine in c.checked ? `${nm === mine ? mine : `${mine} (here ${nm[0].toLowerCase() + nm.slice(1)})`}: ${c.checked[mine]} of ${ck} checked` : `${nm}: none of ${ck} checked`;
+    else line = rows.length ? `${rows[0][0]}: ${rows[0][1]} of ${ck} checked, the largest group` : `${ck} checked`;
+    if (ck < 30) line += "; too few to call a pattern";   // finding 1: a cohort under 30 companies says so where it is shown
+    const box = el("div", "coh cmp"); box.id = "coh-" + k; box.tabIndex = -1; if (mine) box.dataset.mine = "";
+    box.append(add(el("div", "cg"), add(el("div"), el("span", "k", `${c.name} cohort, ${c.n} ${c.n === 1 ? "company" : "companies"}`), el("p", "one", line + "."))));
+    out[k] = box;
+  }
+  return out;
+}
+function openLog(r, n, now, opener) {   // the brief's metadata, one action away (O-andrew-meta-behind-control)
+  const L = r.log, body = $("dwb"); $("dwh").textContent = "Check log"; body.replaceChildren();
+  const states = [["ok", "●", "Source checked"], ["fl", "", "Not confirmed"], ["cf", "", "Conflict"], ["nf", "", "Not found"], ["nx", "", "Couldn't finish"]].filter(([k]) => n[k]);
+  const s1 = add(el("section"), el("h3", null, "Cards")), u1 = el("ul", "lgl");
+  states.forEach(([k, m, w]) => u1.append(add(el("li"), el("span", null, `${m ? m + " " : ""}${w}`), el("b", null, String(n[k])))));
+  s1.append(u1); body.append(s1);
+  if (L) { const s2 = add(el("section"), el("h3", null, pl(L.quotes, "quote") + " checked")), u2 = el("ul", "lgl");
+    for (const [k, v] of [["Found verbatim on their page", `${L.on_page} of ${L.quotes}`], ["Support the value", `${L.supports} of ${L.quotes}`],
+      ["Source checked fields with one source", `${L.single_source} of ${L.checked_fields}`]]) u2.append(add(el("li"), el("span", null, k), el("b", null, v)));
+    s2.append(u2); body.append(s2); }
+  for (const [key, c] of Object.entries(r.cohort || {})) {   // runs-v14 finding 30: cohort tallies are check metadata
+    const pop = c.note && c.note.includes(String(c.n)) ? c.note.split(",")[0] : `${c.n} companies`;
+    const sc = add(el("section"), el("h3", null, `${c.name} cohort: ${c.states.checked || 0} of ${pop} checked`)), uc = el("ul", "lgl");
+    Object.entries(c.checked).forEach(([n, k]) => uc.append(add(el("li"), el("span", null, n), el("b", null, String(k)))));
+    const me = document.querySelector(`#coh-${key} .one`); if (me) sc.append(el("p", "nt", me.closest("[data-mine]") ? `${r.name || "This account"}\u2019s group: ${me.textContent.replace(": ", ", ")}` : me.textContent)); sc.append(uc); body.append(sc); }
+  // Andrew 2026-12-14: values no source backs are off the page; they are kept here, each with the reason, so nothing is hidden
+  const left = r.fields.filter(f => f.state === "unconfirmed" && (f.value || {}).value != null);
+  if (left.length) { const sl = add(el("section"), el("h3", null, "Left off the page")), ul = el("ul", "lft");
+    left.forEach(f => { const v = f.value, cs = v.citations || [], bad = worst(cs), li = el("li");
+      li.dataset.left = f.key; const pt = partOf(f), bit = pt && (pt === "date" ? DATE : MONEY).exec(String(v.value));
+      li.append(el("b", null, `${f.field}: `), bit ? `${bit[0]}, ${partWord(f)}. ` : `${shownVal(v)}. `);
+      if (bad) { const a = el("a", null, srcName(bad.url, bad.domain)); a.href = bad.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, `: ${WHY(bad)}.`); }
+      else li.append("No source found.");
+      ul.append(li); });
+    sl.append(ul); body.append(sl); }
+  body.append(el("p", "nt", `Looked up ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`));
+  dwShow(opener);
+}
+function dwShow(opener) { if (!$("dw").open) { dwFrom = opener; $("dw").showModal(); } $("dwh").focus({ preventScroll: true }); $("dw").querySelector(".in").scrollTop = 0; }   // a link inside the open drawer swaps its content and keeps the return point
+// UX v7 p01: on a phone the conclusions follow the answer; the figures open the facts after them, moved in the document so
+// reading and focus order match what is seen (S-inverted-pyramid, V-EMP-29, V-LAY-37)
+const PHONE = matchMedia("(max-width:640px)");
+function fold(hd = $("out").querySelector(".hd"), ws = $("out").querySelector(".ws")) {
+  const cl = ws && ws.querySelector(".p.reads .cl"); if (!hd || !cl) return; const low = ws.querySelector(".low"), st = hd.querySelector(".strip");
+  if (PHONE.matches && !low && st) ws.querySelector(".fx").after(add(el("div", "low"), st));
+  else if (!PHONE.matches && low) { hd.append(...low.children); low.remove(); }
+}
+PHONE.addEventListener("change", () => fold());
+function render(r) {
+  const o = $("out"), done = !!r.reads;
+  const now = r.looked_up_at ? new Date(r.looked_up_at * 1000) : new Date(); LOOKED = Math.floor(now / 864e5) * 864e5;
+  const monthsAgo = d => d ? Math.max(0, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth() - (now.getDate() < d.getDate() ? 1 : 0)) : null;
+  const S = {}; HOSTN = {}; (r.sources || []).forEach(x => { S[x.url] = x; const h = x.domain || hostOf(x.url); HOSTN[h] = (HOSTN[h] || 0) + 1; });
+  const C = {}; (r.conflicts || []).forEach((c, i) => C[c.field] = "C" + (i + 1));
+  r.fields.forEach(f => { f.key = f.key || f.field; });
+  SRC = { S, uses: {} }; r.fields.forEach(f => ((f.value || {}).citations || []).forEach(c => (SRC.uses[c.url] = SRC.uses[c.url] || []).push({ f, c })));
+  LAST_BOARD = {}; (r.fields || []).forEach(f => ((f.value || {}).citations || []).forEach(c => { if (/^https:\/\//.test(c.board || "")) LAST_BOARD[c.url] = c.board; }));
+  NOTES = {}; (r.conclusions || []).forEach(c => { const n = c.who_note; if (n && n.text && n.cite) NOTES[n.cite] = n.text; });
+  { const F = k => r.fields.find(f => f.key === k), ok = f => f && f.state === "checked", val = f => String((f.value || {}).value || ""), tg = F("trigger"), rd = F("round_date"), st = F("stage"), am = F("amount");
+    if (tg) tg.same = ok(tg) && ok(rd) && val(tg).includes(val(rd)) && [st, am].some(f => ok(f) && (val(tg).includes(val(f)) || val(tg).includes(money(val(f)))));   // the trigger is the round the strip already gives
+    const a = F("roles"), b = F("sales_hires"), n = ok(a) && ((counts(val(a)) || []).find(x => /^sales$/i.test(x[0])) || [])[1], t = ok(b) && (counts(val(b)) || []).reduce((z, x) => z + x[1], 0);
+    if (a) { const on = !!b && !!n && n === t && !C.roles && !C.sales_hires; a.split = on ? b : null; if (b) b.part = null; } }   // runs-v14 finding 28: Sales hires divides the Sales bar of Open roles
+  SHOWN = {}; const byKey = {}; r.fields.forEach(f => { byKey[f.key] = { f, box: fieldBox(f, S, C, monthsAgo, done) }; });
+  AGES = {}; { const rd = byKey.round_date && byKey.round_date.f, m = rd && rd.state === "checked" ? monthsAgo(pdate((DATE.exec(String((rd.value || {}).value || "")) || [])[0])) : null; if (m != null) AGES.round_date = `${pl(m, "month")} ago`; }
+  let host = r.website || ""; try { host = new URL(r.website).hostname.replace(/^www\./, ""); } catch {}
+  BRIEF = host;
+  const hd = add(el("div", "hd"), el("h1", null, r.name || ""), el("span", "d", host));
+  const strip = el("div", "strip"); const inStrip = k => byKey[k] && !(done && (gap(byKey[k].f) || byKey[k].f.state === "failed")); STRIP.filter(inStrip).forEach(k => strip.append(byKey[k].box));   // E-ft-tearsheet header strip
+  if (done) {   // the key to the card marks, counted, as approved layout 2 does; then the lookup time
+    const t = el("span", "t"), n = {}; r.fields.forEach(f => { const k = C[f.key] && f.state === "checked" ? "cf" : (STATE[f.state] || STATE.not_found)[0]; n[k] = (n[k] || 0) + 1; });
+    // Andrew 2026-12-14: state counts, the check log and the lookup time are metadata, not data: one "Check log" control
+    // in the header opens them in the shared drawer; nothing about the page itself sits on the surface
+    const n2 = n, lb = el("button", "lgb", "Check log"); lb.type = "button"; lb.dataset.log = "";
+    lb.setAttribute("aria-label", "Check log: card states, quote checks and lookup time"); lb.setAttribute("aria-haspopup", "dialog");
+    lb.onclick = () => openLog(r, n2, now, lb); t.append(lb); hd.append(t); }
+  if (done) { const t = take(r); if (t) hd.append(t); }
+  if (strip.children.length) hd.append(strip);
+  const ws = el("div", "ws"), cmp = done ? cohort(r, byKey) : {}, wait = !!r.conclusions_pending, cant = done && !wait ? cantSay(r) : null;   // Andrew 2026-12-15: no "How to approach" section, and nothing said to be open, until the conclusions are ready
+  if (LANDED) r.fields.forEach(f => { if (f.status === "completed" && !LANDED.has(f.key)) { byKey[f.key].box.classList.add("new"); LANDED.add(f.key); } });   // UX v6 p07: a field that just landed is tinted once
+  if (done && !wait) { const c = readsPanel(r, cant); if (c) ws.append(c); }
+  { const rds = [...ws.querySelectorAll(".cl > .rd")]; if (rds.length) { const cls = el("div", "cls"); cls.append(...rds); hd.querySelector(".d").after(cls); } }   // Andrew 2026-12-14: a read is the account's class line, under the host as FT's sector line, over the figures it combines
+  if (ws.querySelector(".p.reads")) ws.append(el("p", "fx", (r.conclusions || []).length || !done ? "The facts behind this" : "The facts"));   // Andrew 2026-12-14: structural importance; facts sit under the conclusions
+  const asks = done ? r.fields.filter(gap).map(f => byKey[f.key]) : [];   // in field order, wherever the field would have stood
+  for (const [cls, title, keys] of PANELS) {
+    const ks = keys.filter(k => byKey[k] && !asks.includes(byKey[k])); if (cls === "company") ks.unshift(...STRIP.filter(k => byKey[k] && done && byKey[k].f.state === "failed"));
+    const rows = ks.filter(k => !byKey[k].f.part).map(k => byKey[k].box); if (!rows.length) continue;
+    ws.append(add(panel(cls, title, null), ...rows));
+  }
+  const known = new Set(PANELS.flatMap(x => x[2]).concat(STRIP));
+  const other = r.fields.filter(f => !known.has(f.key) && !asks.includes(byKey[f.key]));
+  if (other.length) { const p = panel("company", "Fields", null); other.forEach(f => p.append(byKey[f.key].box)); ws.append(p); }
+  { const m = more(cant, cmp, asks.map(x => x.box)); if (m) ws.append(m); }
+  ws.querySelectorAll(".cx").forEach(x => x.querySelectorAll('a[href^="#f-"]').forEach(a => { const t = byKey[a.getAttribute("href").slice(3)];   // runs-v14 finding 7: the reverse edge
+    if (!t) return; const on = v => () => x.classList.toggle("lit", v); t.box.addEventListener("mouseenter", on(true)); t.box.addEventListener("mouseleave", on(false)); t.box.addEventListener("focusin", on(true)); t.box.addEventListener("focusout", on(false)); }));
+  const heads = [...ws.querySelectorAll(".p:not(.reads) .ph h2")], sk = el("nav", "skip");   // runs-v14 findings 21 / 36: one skip line, shown only on focus
+  heads.forEach((h, i) => { h.id = "h-" + i; h.tabIndex = -1; }); sk.setAttribute("aria-label", "Sections"); sk.append("Skip to");
+  heads.forEach((h, i) => { const a = el("a", null, h.textContent); a.href = "#" + h.id; sk.append(i ? "," : "", a); });
+  // runs-v14 finding 18: a re-render keeps an open drawer's return point and an open definition on the new elements
+  const dwOpen = $("dw").open && dwFrom && o.contains(dwFrom), dwSel = dwOpen ? (dwFrom.dataset.src ? `a[data-src="${CSS.escape(dwFrom.dataset.src)}"]` + (dwFrom.dataset.f ? `[data-f="${CSS.escape(dwFrom.dataset.f)}"]` : "") : dwFrom.hasAttribute("data-log") ? "[data-log]" : dwFrom.dataset.hist ? `[data-hist="${CSS.escape(dwFrom.dataset.hist)}"]` : null) : null;
+  const dwCard = dwOpen && dwFrom.closest(".fd") ? dwFrom.closest(".fd").id : null;
+  const tp = tipFor && o.contains(tipFor) ? { def: tipFor.dataset.def, at: (tipFor.closest("[id]") || {}).id, focus: document.activeElement === tipFor } : null; tipClose(false);
+  fold(hd, ws); o.replaceChildren(sk, hd, ws); hint(); o.classList.remove("stale"); o.removeAttribute("aria-busy");
+  if (dwOpen) dwFrom = (dwSel && o.querySelector(dwSel)) || (dwCard && document.getElementById(dwCard)) || hd;
+  if (tp && tp.at) { const nb = document.querySelector(`#${CSS.escape(tp.at)} button.sw[data-def="${CSS.escape(tp.def)}"]`); if (nb) { tipOpen(nb); if (tp.focus) nb.focus({ preventScroll: true }); } }
+  const fin = r.fields.filter(f => f.status === "completed").length;
+  prog = `, ${fin} of ${pl(r.fields.length, "field")} done`; writing = fin > 0 && fin === r.fields.length && !!r.conclusions_pending;   // 20 to 35 s was measured before this step, so it isn't said here
+  const tk = $("tick");
+  if (tk && r.fields.length) { if (!meter) { meter = el("span", "meter"); meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-label", "Fields done"); meter.setAttribute("aria-valuemin", "0"); tk.append(meter); }
+    meter.setAttribute("aria-valuemax", String(r.fields.length)); meter.setAttribute("aria-valuenow", String(fin));
+    meter.replaceChildren(...r.fields.map(f => el("i", f.status === "completed" ? "on" : null))); }
+  if (tickUp) tickUp();
+}
+// the shared source drawer: the quote in the passage around it when one is stored, said plainly when not, and the original in a new tab
+let SRC = { S: {}, uses: {} }, dwFrom = null;
+const around = (t, n, end) => { t = String(t || "").replace(/\s+/g, " "); if (t.length <= n) return t;
+  return end ? "..." + t.slice(-n).replace(/^\S*\s/, "") : t.slice(0, n).replace(/\s\S*$/, "") + "..."; };
+function newTab() { const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"); s.setAttribute("width", "14"); s.setAttribute("height", "14"); s.setAttribute("viewBox", "0 0 14 14"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M6 2H2v10h10V8M8 1.5h4.5V6M12.5 1.5 6.5 7.5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.5"); s.append(p); return s; }
+function table(heads, rows) {   // E-companies-house "Previous company names": a small ruled table, dates flush in their own column
+  const t = el("table", "tb"), hr = el("tr"); heads.forEach(h => { const th = el("th", null, h); th.scope = "col"; hr.append(th); });
+  return add(t, add(el("thead"), hr), add(el("tbody"), ...rows)); }
+const postTable = (ts, cols) => table(["Posting", ...cols.map(c => c[0])], ts.map(t =>
+  add(el("tr"), add(el("td"), t.title, t.function ? add(el("small"), " ", t.function) : null), ...cols.map(c => el("td", null, t[c[1]] || "no date")))));
+// UX v8 p03: the archived counts were only in the Internet Archive's copy of the board's data file, raw code on a phone. They are read
+// here as a table (S-data-table); the raw copy is the second route
+function openHist(f, opener) {
+  const cs = (f.value || {}).citations || [], c = cs.find(x => x.history), h = c.history, sales = f.key === "sales_hires", body = $("dwb"), k = (sn, x) => sn.by_function[x] || 0, sum = sn => SALES.reduce((a, x) => a + k(sn, x), 0);
+  const cols = sales ? [["All sales", sum], ["AE", sn => k(sn, "Sales/AE")], ["SDR", sn => k(sn, "SDR/BDR")], ["RevOps", sn => k(sn, "RevOps")]]
+    : [["All", sn => sn.n], ["Sales", sum], ["Engineering", sn => k(sn, "Engineering")], ["Other", sn => sn.n - sum(sn) - k(sn, "Engineering")]];
+  $("dwh").textContent = "Archived job board"; body.replaceChildren();
+  const s1 = add(el("section"), el("h3", null, f.field));
+  const tb = table(["Date saved", ...cols.map(x => x[0])], h.snapshots.map(sn => add(el("tr"), el("td", null, sn.date), ...cols.map(x => el("td", null, String(x[1](sn)))))));
+  tb.classList.add("num"); s1.append(tb);
+  const top = h.snapshots.reduce((a, b) => cols[0][1](b) > cols[0][1](a) ? b : a), raw = el("a", "go");   // the copy with the most postings: the count a conclusion compares with today (UX v7 p03)
+  raw.href = `https://web.archive.org/web/${top.date.replace(/-/g, "")}/${h.source}`; raw.target = "_blank"; raw.rel = "noopener";
+  raw.append(`Open the raw saved copy of ${top.date} in a new tab`, newTab());
+  s1.append(raw); body.append(s1);
+  if (h.closed_n) { const by = h.closed_by_function || {}, ls = h.closed || [], left = h.closed_n - ls.length, nS = SALES.reduce((a, x) => a + (by[x] || 0), 0);
+    const tally = (sales ? [["AE", by["Sales/AE"]], ["SDR", by["SDR/BDR"]], ["RevOps", by.RevOps]] : [["Sales", nS], ["Engineering", by.Engineering], ["Other", h.closed_n - nS - (by.Engineering || 0)]]).filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(", ");
+    const s2 = add(el("section"), el("h3", null, `${pl(h.closed_n, sales ? "sales posting" : "posting")} closed since`), tally ? el("p", "nt", `${tally}.`) : null);
+    if (ls.length) s2.append(postTable(ls.slice().sort((a, b) => String(b.last_seen || "").localeCompare(String(a.last_seen || ""))), [["Posted", "posted"], ["Last seen", "last_seen"]]));
+    if (ls.length && left > 0) s2.append(el("p", "nt", `${left} more not listed here.`));
+    body.append(s2); }
+  dwShow(opener);
+}
+// UX v8 p04: the passage stored around a quote can run into the page's script tags. Only the surrounding text is cut, at the script; the
+// quote's own words are never touched, and "..." marks the cut
+const CODE_TOKEN = /\.js\b(?:[?"'\u201d\s]|$)|[\w$]\.\w+\(|\w=["'{]|\w["']?:["'{]|=>|[{}]|<\/?[a-z!]|function\(/i;
+function plain(t, end) {
+  const ws = String(t || "").split(/\s+/).filter(Boolean), hit = end ? ws.findLastIndex(w => CODE_TOKEN.test(w)) : ws.findIndex(w => CODE_TOKEN.test(w));
+  if (hit < 0) return t; const keep = (end ? ws.slice(hit + 1) : ws.slice(0, hit)).join(" ");
+  return keep ? (end ? `... ${keep} ` : ` ${keep} ...`) : ""; }
+function openSrc(url, key, opener) {
+  const s = SRC.S[url] || {}, host = s.domain || hostOf(url), body = $("dwb");
+  $("dwh").textContent = srcName(url, s.domain); body.replaceChildren();   // runs-v14 finding 31: no S-number, it points at no list
+  const uses = (SRC.uses[url] || []).slice().sort((a, b) => (b.f.key === key) - (a.f.key === key));
+  for (const { f, c } of uses) {
+    const sec = add(el("section"), el("h3", null, f.field));
+    const board = c.read_via === "board api";
+    if (!c.supports) sec.append(el("p", "nt why", `${f.state === "unconfirmed" && partOf(f) ? cap(partWord(f)) : "Not counted"}: ${WHY(c)}.`));   // runs-v14 finding 3: a checked source shows its quote with no caption
+    if (c.read_via === "board api" && c.titles && c.titles.length) {
+      // UX v8 p10: "0 posted in the last 30 days" could not be confirmed here, so each posting shows its date, newest first (S-data-table, V-TYPE-021)
+      const all = (counts((f.value || {}).value) || []).reduce((a, x) => a + x[1], 0) || c.titles.length, at = agesText(c.titles);
+      sec.append(el("p", "nt", `${all === c.n_postings ? `All ${pl(all, "posting")}` : `${all} of the ${pl(c.n_postings, "posting")}`} on the board.${at ? ` ${at[0].toUpperCase() + at.slice(1)}.` : ""}`));
+      sec.append(postTable(c.titles.slice().sort((a, b) => String(b.posted || "").localeCompare(String(a.posted || ""))), [["Posted", "posted"]]));
+      if (all > c.titles.length) sec.append(el("p", "nt", `${all - c.titles.length} more not listed here.`));
+    } else if (c.context && c.context.quote) {   // stored context is the quote's own sentence; both sides can be empty
+      const b4 = around(plain(c.context.before, true), 260, true), af = around(plain(c.context.after), 260);
+      sec.append(b4.trim() || af.trim() ? add(el("p", "ctx"), b4, el("mark", null, c.context.quote), af) : add(el("p", "ctx"), el("q", null, c.context.quote)));
+    } else if (c.quote) sec.append(add(el("p", "ctx"), el("q", null, c.quote)));   // attack round 1 (claim 3): no line about what was or wasn't stored
+    // runs-v14 findings 24 / 39 / 41: the field's other sources, counted or not, sit here instead of on the card
+    const others = f.key === key ? [...new Map(((f.value || {}).citations || []).filter(o => o.url !== url).map(o => [o.url, o])).values()] : [];
+    if (others.length) { const ul = el("ul", "oth");
+      others.forEach(o => ul.append(add(el("li"), srcLink(o, SRC.S, f), o.supports ? null : el("span", "why", `, not counted: ${WHY(o)}`)))); sec.append(add(el("div"), el("h3", null, "Other sources"), ul)); }
+    body.append(sec);
+  }
+  if (s.read_at && s.read !== false) body.append(el("p", "nt", `Read ${s.read_at}.`));
+  const go = el("a", "go"); const bd = LAST_BOARD[url] || "";   // a job board's data feed shows as code on a phone, so the link opens the board's own page
+  go.href = bd || url; go.target = "_blank"; go.rel = "noopener"; go.append(`Open the ${bd ? "job board" : "page"} on ${bd ? new URL(bd).hostname : host} in a new tab`, newTab());
+  body.append(go);
+  dwShow(opener);
+}
+$("dwx").onclick = () => $("dw").close();
+$("dw").addEventListener("click", e => { if (e.target === $("dw")) $("dw").close(); });   // a tap on the backdrop closes it
+$("dw").addEventListener("close", () => { if (dwFrom) dwFrom.focus({ preventScroll: true }); dwFrom = null; });
+// definitions of states and strengths: one small popover, opened by click, tap, Enter or Space; Escape, an outside tap or leaving the button closes it
+const tip = $("tip"); let tipFor = null;
+function tipClose(back) { if (!tipFor) return; const b = tipFor; tipFor = null; b.setAttribute("aria-expanded", "false"); tip.hidden = true; if (back) b.focus(); }
+function tipOpen(b) { tipClose(); tipFor = b; b.setAttribute("aria-expanded", "true"); tip.textContent = b.dataset.body || ((DEF[b.dataset.def] || "") + (b.dataset.why ? ` Here, ${b.dataset.why}.` : "")); tip.hidden = false;
+  tip.style.maxWidth = ""; if (b.closest(".str")) return tipBeside(b);
+  const r = b.getBoundingClientRect(), w = tip.offsetWidth, vw = document.documentElement.clientWidth;
+  tip.style.top = (r.bottom + scrollY + 6) + "px"; tip.style.left = (Math.max(8, Math.min(r.left, vw - w - 8)) + scrollX) + "px"; }
+// UX v7 p06/p08: a strength popover never covers the text it grades (V-INT-19): a headline's opens above its block, a finding's under the
+// finding and its Rests on line, in the space beside the action rows
+function tipBeside(b) {
+  const one = b.closest(".hl.one"), f = one ? null : b.closest(".cx,.xr"), vw = document.documentElement.clientWidth, at = f || (one ? one.querySelector(".hhd") : b.closest(".hhd")); tip.style.left = "0"; tip.style.maxWidth = Math.min(440, vw - 16) + "px";
+  let x = at.getBoundingClientRect().left, y = at.getBoundingClientRect().top - tip.offsetHeight - 8;
+  if (f) { const t = document.createRange(); t.selectNodeContents(f.querySelector(".why,.whyb,.xw") || f.querySelector("h3,.xt")); x = f.querySelector("h3,.xt").getBoundingClientRect().left; y = t.getBoundingClientRect().bottom + 8; }
+  tip.style.top = (y + scrollY) + "px"; tip.style.left = (Math.max(8, Math.min(x, vw - tip.offsetWidth - 8)) + scrollX) + "px"; tip.scrollIntoView({ block: "nearest" }); }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".sw"); if (b) { if (tipFor === b) tipClose(); else tipOpen(b); return; }
+  if (tipFor && !tip.contains(e.target)) tipClose();
+  const s = e.target.closest("a[data-src]");
+  if (s && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); openSrc(s.dataset.src, s.dataset.f, s); return; }
+  const j = e.target.closest('a[href^="#"]');   // a jump lands focus on the card or conclusion it names
+  if (j) { const t = document.getElementById(j.getAttribute("href").slice(1)); if (t && $("dw").contains(j)) { dwFrom = null; $("dw").close(); }   // a fact link inside the drawer closes it and lands on the card
+    const hid = t && t.closest("[hidden]"); if (hid && hid.reveal) hid.reveal();
+    if (t && t.tabIndex === -1) setTimeout(() => t.focus({ preventScroll: true }), 0); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && tipFor) { e.preventDefault(); tipClose(true); } });
+document.addEventListener("focusout", e => { if (tipFor && e.target === tipFor) setTimeout(() => { if (tipFor && document.activeElement !== tipFor) tipClose(); }, 0); });
 async function poll(id) {
   const g = await getJSON(API + "/try/" + id);
   if (!g.j) return stop(g.msg || LOST);
-  const r = g.j;
-  const o = $("out"); o.replaceChildren(...r.fields.map(f => card(f, r.name)));
-  if (r.fields.some(f => f.status !== "completed")) {
+  const r = g.j; render(r);
+  if (r.fields.some(f => f.status !== "completed") || r.conclusions_pending) {
     if (Date.now() - started > TIMEOUT) return stop("This is taking too long. Try again, or try another website.");
     timer = setTimeout(() => poll(id), 1500);
-  } else $("b").disabled = false;
+  } else { tickOff(); busy(null); }
 }
-let started = 0;
+// UX v5 p04: an error about the old input stayed on screen under the browser's own blank-field bubble; editing or an
+// invalid submit clears it, so two messages never disagree
+const clearErr = () => { $("out").querySelectorAll(".err,.kept").forEach(x => x.remove()); if (!timer) $("out").classList.remove("stale"); };
+$("u").addEventListener("input", clearErr);
+// UX v6 p04: an empty submit only raised the browser's bubble, which vanishes and left no message on the page; say it in the page
+$("u").addEventListener("invalid", e => { e.preventDefault(); clearErr(); const m = el("p", "err", "Type a company's website first, like ramp.com.");
+  m.setAttribute("role", "alert"); $("out").prepend(m); $("u").focus(); });
+$("u").addEventListener("input", () => { if (BRIEF && $("u").value.trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "") === BRIEF) $("out").classList.remove("stale"); });   // back to the brief's own website: it is current again
 $("f").onsubmit = async e => {
   started = Date.now();
-  e.preventDefault(); clearTimeout(timer); $("b").disabled = true; $("out").replaceChildren();
-  const g = await getJSON(API + "/try/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({website: $("u").value})});
+  e.preventDefault(); clearTimeout(timer); tickOff(); busy("Looking up"); LANDED = new Set();
+  const o = $("out"); o.querySelectorAll(".err,.kept").forEach(x => x.remove());
+  if (o.firstChild) { o.classList.add("stale"); o.setAttribute("aria-busy", "true"); }   // the brief on screen stays until the new one starts rendering
+  tickOn();
+  const g = await getJSON(API + "/try/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ website: $("u").value }) });
   if (!g.j) return stop(g.msg || LOST);
+  history.replaceState(null, "", "?a=" + g.j.account_id);   // the brief has its own link, so it can be shared or reopened
   poll(g.j.account_id);
 };
+{ const a = new URLSearchParams(location.search).get("a");
+  if (a && /^acc_[0-9a-f]{6,20}$/.test(a)) { started = Date.now(); busy("Loading"); tickOn(true);
+    getJSON(API + "/try/" + a).then(g => { if (g.missing) return stop("This brief isn't saved here any more. Type the website to look it up again.");   // runs-v14 finding 20
+      if (g.j && g.j.website) $("u").value = g.j.website.replace(/^https?:\/\//, ""); poll(a); }); }
+  else { if (a) stop("This link isn't a saved brief. Type a website to look one up."); $("u").focus(); } }   // a shared brief is opened to read: no focus in the field, so a phone keeps its keyboard down
 </script></body></html>
