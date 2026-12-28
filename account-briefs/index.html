@@ -317,7 +317,7 @@ tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
 </style></head><body>
 <header class="mast"><div class="in"><b>Account briefs for sales reps</b></div></header>
 <main class="w">
-<form id="f" class="look"><div class="pty"><label for="s">Who’s selling</label><input id="s" value="monaco.com" autocomplete="off" inputmode="url" maxlength="200" aria-describedby="uh"></div><div class="pty to"><label for="u">Selling to</label><input id="u" placeholder="ramp.com" autocomplete="off" inputmode="url" required aria-describedby="uh"></div><button id="b" class="btn">Look up</button><button id="csv" class="csv" type="button" hidden>Download CSV</button><p class="what" id="uh">Type two companies’ websites to get a brief on how the first could sell to the second.</p></form>
+<form id="f" class="look"><div class="pty"><label for="s">Who’s selling</label><input id="s" autocomplete="off" inputmode="url" maxlength="200" required aria-describedby="uh"></div><div class="pty to"><label for="u">Selling to</label><input id="u" autocomplete="off" inputmode="url" required aria-describedby="uh"></div><button id="b" class="btn">Look up</button><button id="csv" class="csv" type="button" hidden>Download CSV</button><p class="what" id="uh">Type two companies’ websites to get a brief on how the first could sell to the second.</p></form>
 <div id="out"></div>
 </main>
 <dialog id="dw" class="dw" aria-labelledby="dwh"><div class="in"><div class="dh"><h2 id="dwh" tabindex="-1"></h2><button type="button" class="x" id="dwx">Close</button></div><div id="dwb"></div></div></dialog>
@@ -333,7 +333,7 @@ const add = (p, ...k) => { p.append(...k.filter(x => x != null)); return p; };
 let timer, ticker, started = 0, prog = "", tickUp = null, meter = null, writing = false, LANDED = null, READY = null, TAKEN = null;   // LANDED: fields already shown done during a live lookup
 let TIMEOUT = window.TRY_TIMEOUT_MS || 180000;   // D-any-seller: another seller's brief also checks what the company uses today and every note against its sources, so it gets longer
 const bare = x => x.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
-const seller = () => $("s") ? bare($("s").value) || "monaco.com" : "monaco.com", patience = h => { if (!window.TRY_TIMEOUT_MS) TIMEOUT = h === "monaco.com" ? 180000 : 480000; };
+const seller = () => bare($("s").value), patience = h => { if (!window.TRY_TIMEOUT_MS) TIMEOUT = h === "monaco.com" ? 180000 : 480000; };
 let SOLD = "monaco.com";   // the seller of the brief on screen
 const LOST = "Lost the connection to the demo. Try again in a moment.";
 const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on its cited page" : !c.mentions_company ? "the cited page doesn't name the company" : c.guard_ok === false ? (c.guard_why || "the quote doesn't say this") : "the quote doesn't say this";
@@ -962,24 +962,28 @@ async function poll(id) {
 const clearErr = () => { $("out").querySelectorAll(".err,.kept").forEach(x => x.remove()); if (!timer) $("out").classList.remove("stale"); };
 $("u").addEventListener("input", clearErr);
 // UX v6 p04: an empty submit only raised the browser's bubble, which vanishes and left no message on the page; say it in the page
-$("u").addEventListener("invalid", e => { e.preventDefault(); clearErr(); const m = el("p", "err", "Type the website of the company being sold to, like ramp.com.");
-  m.setAttribute("role", "alert"); $("out").prepend(m); $("u").focus(); });
+// D-seller-blank: neither field is filled in for the rep, and a blank one is asked for, never guessed; with both blank, the first is asked for
+const ASK = { s: "Type the website of the company that’s selling, like vanta.com.", u: "Type the website of the company being sold to, like ramp.com." };
+const ask = id => { clearErr(); const m = el("p", "err", ASK[id]); m.setAttribute("role", "alert"); $("out").prepend(m); $(id).focus(); };
+const blank = () => ["s", "u"].find(id => !$(id).value.trim());
+for (const id of ["s", "u"]) $(id).addEventListener("invalid", e => { e.preventDefault(); if (id === blank()) ask(id); });
 const same = () => { if (BRIEF && bare($("u").value) === BRIEF && seller() === SOLD) $("out").classList.remove("stale"); };
-$("u").addEventListener("input", same); if ($("s")) { $("s").addEventListener("input", clearErr); $("s").addEventListener("input", same); }   // back to the brief's own website: it is current again
+$("u").addEventListener("input", same); $("s").addEventListener("input", clearErr); $("s").addEventListener("input", same);   // back to the brief's own website: it is current again
 $("f").onsubmit = async e => {
+  e.preventDefault(); if (blank()) return ask(blank());   // only spaces typed
   started = Date.now(); patience(seller());
-  e.preventDefault(); clearTimeout(timer); tickOff(); busy("Looking up"); LANDED = new Set();
+  clearTimeout(timer); tickOff(); busy("Looking up"); LANDED = new Set();
   const o = $("out"); o.querySelectorAll(".err,.kept").forEach(x => x.remove());
   if (o.firstChild) { o.classList.add("stale"); o.setAttribute("aria-busy", "true"); }   // the brief on screen stays until the new one starts rendering
   tickOn();
-  const g = await getJSON(API + "/try/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ website: $("u").value, seller: $("s") ? $("s").value.trim() : "" }) });
+  const g = await getJSON(API + "/try/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ website: $("u").value, seller: $("s").value.trim() }) });
   if (!g.j) return stop(g.msg || LOST);
   history.replaceState(null, "", "?a=" + g.j.account_id);   // the brief has its own link, so it can be shared or reopened
   poll(g.j.account_id);
 };
 { const a = new URLSearchParams(location.search).get("a");
   if (a && /^acc_[0-9a-f]{6,20}$/.test(a)) { started = Date.now(); busy("Loading"); tickOn(true);
-    getJSON(API + "/try/" + a).then(g => { if (g.missing) return stop("This brief isn't saved here any more. Type the website to look it up again.");   // runs-v14 finding 20
-      if (g.j && g.j.website) $("u").value = g.j.website.replace(/^https?:\/\//, ""); if ($("s") && g.j && g.j.seller) $("s").value = g.j.seller.host; poll(a); }); }
-  else { if (a) stop("This link isn't a saved brief. Type a website to look one up."); $("u").focus(); } }   // a shared brief is opened to read: no focus in the field, so a phone keeps its keyboard down
+    getJSON(API + "/try/" + a).then(g => { if (g.missing) return stop("This brief isn't saved here any more. Type both websites to look it up again.");   // runs-v14 finding 20
+      if (g.j && g.j.website) $("u").value = g.j.website.replace(/^https?:\/\//, ""); if (g.j) $("s").value = (g.j.seller || {}).host || "monaco.com"; poll(a); }); }
+  else { if (a) stop("This link isn't a saved brief. Type two websites to look one up."); $("s").focus(); } }   // a shared brief is opened to read: no focus in the field, so a phone keeps its keyboard down
 </script></body></html>
