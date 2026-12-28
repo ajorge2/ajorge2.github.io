@@ -20,8 +20,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .w{max-width:1360px;margin:0 auto;padding:0 32px 56px}
 .look{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:20px 0 18px;border-bottom:var(--dot)}
 .look label{font-weight:600;font-size:15px;white-space:nowrap}
-.look input{flex:0 1 460px;min-width:0;font:17px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;outline:none}
+.look input{flex:1 1 0;min-width:0;font:17px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;outline:none}
 .look input:focus{outline:2px solid var(--acc);outline-offset:3px}
+/* D-any-seller: two fields on the same underline, one kind of control (P-internal-external-consistency). The seller comes first because the row then reads
+   as a sentence, and the company stays beside the button and is the wider one (P-proximity-groups). A label sits 14px from its own field and 32px from the
+   other (P-form-whitespace, V-LAY-15). Bases leave room for both buttons, shown or not (P-no-shift-on-expand). E-owid-table: controls in one plain row */
+.pty{display:flex;align-items:center;gap:14px;min-width:0;flex:0 1 290px;margin-right:18px}.pty.to{flex-basis:min(480px,100% - 600px);margin-right:0}
 .look.has .what{display:none}   /* runs-v27: the hint is for an empty page (O-andrew-reader-context) */
 .btn{font:600 17px/1 var(--sans);color:var(--paper);background:var(--acc);padding:11px 18px;border:2px solid var(--acc);border-radius:0;cursor:pointer}   /* runs-v14: flat, no offset outline (look judges, taste/A5.png) */
 .btn:hover{background:#1733b0;border-color:#1733b0}
@@ -163,8 +167,9 @@ dialog.dw::backdrop{background:rgba(35,37,58,.35)}
    One gap separates the main groups everywhere (P-consistent-vertical-rhythm, V-LAY-20; E-propublica-nonprofit); inside a group gaps are under half of it (V-LAY-15) */
 :root{--sec:72px}
 .hd{display:block;position:relative;background:var(--band);padding:24px 28px 28px;margin:24px 0 var(--sec)}
-.hd h1{display:inline;font:400 26px/1.1 var(--sans);letter-spacing:-.01em}
-.hd .d{margin-left:12px;font-size:15px;color:var(--mut)}
+.hd h1{display:inline;margin-right:12px;overflow-wrap:anywhere;font:400 26px/1.1 var(--sans);letter-spacing:-.01em}
+.hd .d{display:inline-block;overflow-wrap:anywhere;font-size:15px;color:var(--mut)}
+.hd::before{content:"";float:right;width:73px;height:25px}   /* keeps the corner under Check log free, so the name and host wrap clear of it (P-reflow-320, P-all-size-classes; E-ft-tearsheet) */
 .hd .t{position:absolute;top:24px;right:28px;margin:0;font-size:13px;color:var(--mut)}   /* E-ft-tearsheet: the band's own control, top right */
 /* equal columns over the whole band, opened by one hairline (P-alignment, O-andrew-left-weighted-content; E-propublica-nonprofit, the expenses, income and assets row) */
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 56px;margin-top:28px;padding-top:18px;border-top:1px solid var(--hair)}
@@ -253,7 +258,7 @@ dialog.dw::backdrop{background:rgba(35,37,58,.35)}
 .cx .act .wn{display:block;margin-top:2px;font-size:13px;color:var(--mut)}.cx .act .wn a{display:inline-block;min-height:24px;line-height:24px;white-space:nowrap;color:var(--ink)}
 .cl>.rd{margin:0;padding:14px 0;border-top:1px solid var(--hair);grid-template-columns:minmax(0,1fr)}
 .cl>.rd h3{font-size:15px;font-weight:600}
-.reads .none{margin:8px 0 0;font-size:17px}
+.reads .none{margin:8px 0 0;font-size:17px}.reads .none.why{max-width:66ch;text-wrap:pretty}   /* D-any-seller: the measure of the conclusions it stands in for (V-LAY-14) */
 @media(min-width:1100px){.hl:not(.half)>.cx,.cl>.cx{display:grid;grid-template-columns:minmax(0,1fr) calc(50% - 12px);grid-template-rows:auto auto 1fr;column-gap:56px;align-items:start}
   .hl:not(.half)>.cx>*,.cl>.cx>*{grid-column:1}.hl:not(.half)>.cx>.act,.cl>.cx>.act{grid-column:2;grid-row:1/span 4;margin:2px 0 0}}
 /* what a conclusion rests on, in the page's one drawer (S-attributed-quote, V-TYPE-026, V-TYPE-029; E-propublica-nonprofit: each figure beside the filing it came from) */
@@ -294,15 +299,17 @@ tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
 @media(max-width:960px){.take{grid-template-columns:minmax(0,1fr)}.ans p:not(.do){font-size:52px}
   .ws{grid-template-columns:minmax(0,1fr);grid-template-areas:"reads" "fx" "company" "more" "team" "log";grid-template-rows:none}.ws>.team{margin-top:36px}}
 /* D-csv: the field leaves room for both buttons whether or not the second one shows, so the row never wraps or moves when it appears */
-@media(min-width:641px) and (max-width:960px){.look input{flex-basis:min(460px,100% - 420px)}}
-@media(min-width:641px) and (max-width:760px){.look label{flex-basis:100%}.look input{flex-basis:min(460px,100% - 280px)}}
+/* D-any-seller: narrower, each label goes over its own field (V-INT-05, P-all-size-classes); under 760px the fields stack, the company still beside its button (P-responsive-groupings) */
+@media(max-width:960px){.look{align-items:flex-end}.pty{display:block;flex-basis:calc(40% - 124px)}.pty.to{flex-basis:calc(60% - 186px)}.look label{display:block;margin-bottom:6px}.look input{display:block;width:100%}}
+@media(max-width:760px){.pty{flex-basis:100%;margin:0 0 10px}.pty.to{margin:0}.pty:not(.to) input{width:min(460px,100% - 280px)}.pty.to{flex-basis:min(460px,100% - 280px)}}
 @media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}.cl>.hl.half{grid-column:1}
   .ws .p.reads{grid-template-columns:minmax(0,1fr)}.p.reads>.ph,.cl{grid-column:1;grid-row:auto}}
 @media(max-width:640px){:root{--sec:48px}
   /* UX v7 p01: large gaps shrink, small ones stay (V-LAY-05); the figures open the facts, the answer and the read stay with the name */
   .ws{grid-template-areas:"reads" "fx" "low" "company" "more" "team" "log"}.low{grid-area:low;margin:0 0 28px}.low .strip{margin:0;padding:0;border:0}
   .strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
-  .look{gap:8px 12px;padding:14px 0 14px}.look label{flex-basis:100%}.look input{flex:1 1 calc(100% - 160px)}.csv{min-height:44px}.look .what{margin:2px 0 0}.hd{padding:16px 16px 18px;margin:12px 0 var(--sec)}.hd h1{font-size:24px}.hd .t{top:16px;right:16px}
+  .strip .mk.ok a{white-space:normal;overflow-wrap:anywhere;margin-right:-4px}.strip .mk.ok .sr{position:absolute}   /* a long source wraps inside its own column, using 4px of the gap before it breaks a word; the hidden icon leaves the line so it can't start one (P-reflow-320; E-ft-tearsheet key statistics) */
+  .look{gap:8px 12px;padding:14px 0 14px}.pty:not(.to) input{width:100%}.pty.to{flex:1 1 calc(100% - 160px)}.csv{min-height:44px}.look .what{margin:2px 0 0}.hd{padding:16px 16px 18px;margin:12px 0 var(--sec)}.hd h1{font-size:24px}.hd .t{top:16px;right:16px}
   .take{gap:16px;margin-top:22px}.ans p:not(.do){font-size:40px}.ans .do{font-size:24px}.mast b{font-size:20px}
   .hl .pt{font-size:26px}.reads.poor .hl .pt{font-size:21px}.hl .kpi{margin-right:140px;line-height:1.3;padding:3px 0}.cx,.hl>.xr{margin-left:16px}
   .cx .act,.ws>.p>.fd{grid-template-columns:7em minmax(0,1fr);column-gap:12px}.cx .act{margin-left:-16px;padding:14px 14px 16px}
@@ -310,7 +317,7 @@ tbody.lit,.ws .p>.fd.lit,.strip .fd.lit,.cx.lit{background:rgba(29,63,216,.12)}
 </style></head><body>
 <header class="mast"><div class="in"><b>Account briefs for sales reps</b></div></header>
 <main class="w">
-<form id="f" class="look"><label for="u">Company website</label><input id="u" placeholder="monaco.com" autocomplete="off" required aria-describedby="uh"><button id="b" class="btn">Look up</button><button id="csv" class="csv" type="button" hidden>Download CSV</button><p class="what" id="uh">Type a company’s website to get a sales brief.</p></form>
+<form id="f" class="look"><div class="pty"><label for="s">Who’s selling</label><input id="s" value="monaco.com" autocomplete="off" inputmode="url" maxlength="200" aria-describedby="uh"></div><div class="pty to"><label for="u">Selling to</label><input id="u" placeholder="ramp.com" autocomplete="off" inputmode="url" required aria-describedby="uh"></div><button id="b" class="btn">Look up</button><button id="csv" class="csv" type="button" hidden>Download CSV</button><p class="what" id="uh">Type two companies’ websites to get a brief on how the first could sell to the second.</p></form>
 <div id="out"></div>
 </main>
 <dialog id="dw" class="dw" aria-labelledby="dwh"><div class="in"><div class="dh"><h2 id="dwh" tabindex="-1"></h2><button type="button" class="x" id="dwx">Close</button></div><div id="dwb"></div></div></dialog>
@@ -324,7 +331,10 @@ const clip = (x, n) => { x = String(x); return x.length > n ? x.slice(0, n).repl
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const add = (p, ...k) => { p.append(...k.filter(x => x != null)); return p; };
 let timer, ticker, started = 0, prog = "", tickUp = null, meter = null, writing = false, LANDED = null, READY = null, TAKEN = null;   // LANDED: fields already shown done during a live lookup
-const TIMEOUT = window.TRY_TIMEOUT_MS || 180000;
+let TIMEOUT = window.TRY_TIMEOUT_MS || 180000;   // D-any-seller: another seller's brief also checks what the company uses today and every note against its sources, so it gets longer
+const bare = x => x.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+const seller = () => $("s") ? bare($("s").value) || "monaco.com" : "monaco.com", patience = h => { if (!window.TRY_TIMEOUT_MS) TIMEOUT = h === "monaco.com" ? 180000 : 480000; };
+let SOLD = "monaco.com";   // the seller of the brief on screen
 const LOST = "Lost the connection to the demo. Try again in a moment.";
 const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on its cited page" : !c.mentions_company ? "the cited page doesn't name the company" : c.guard_ok === false ? (c.guard_why || "the quote doesn't say this") : "the quote doesn't say this";
 const CODE = c => c.check_error ? "check_error" : !c.read ? "unread" : !c.on_page ? "not_on_page" : !c.mentions_company ? "no_mention" : "not_support";
@@ -348,8 +358,9 @@ async function getJSON(url, opts) {   // any network error, non-OK status or non
 function busy(label) { const b = $("b"); b.disabled = !!label; b.textContent = label || "Look up"; hint(); }
 const hint = () => { $("f").classList.toggle("has", $("b").disabled || !!$("out").querySelector(".hd")); $("csv").hidden = !READY || $("b").disabled; };   // runs-v27: what to type is said only while there is no brief
 function tickOn(saved) { const t = el("p", "tick"), tx = el("span"); t.id = "tick"; tx.setAttribute("aria-live", "polite"); t.append(tx); const m = el("div", "ring"); m.id = "ring"; m.setAttribute("aria-hidden", "true"); m.innerHTML = '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5"/><circle class="arc" cx="15" cy="15" r="13.5" pathLength="100" transform="rotate(-90 15 15)"/></svg>'; $("out").before(t, m); prog = ""; meter = null; writing = false;
+  const usual = seller() === "monaco.com" ? "A lookup usually takes 20 to 35 seconds." : "A brief for another seller takes a few minutes.";   // D-any-seller: 20 to 35 s was measured on the facts alone
   tickUp = () => { const s = Math.round((Date.now() - started) / 1000);
-    tx.textContent = writing ? `Writing the conclusions: ${s} s so far${prog}.` : saved ? `Loading the saved lookup: ${s} s${prog}.` : `Looking it up: ${s} s${prog}. A lookup usually takes 20 to 35 seconds.`; };
+    tx.textContent = writing ? `Writing the conclusions: ${s} s so far${prog}.` : saved ? `Loading the saved lookup: ${s} s${prog}.` : `Looking it up: ${s} s${prog}. ${usual}`; };
   tickUp(); ticker = setInterval(tickUp, 1000); }
 function tickOff() { clearInterval(ticker); tickUp = null; for (const id of ["tick", "ring"]) { const t = $(id); if (t) t.remove(); } }
 function stop(msg) {   // the error sits directly under the field and names the website; an older brief comes back to full contrast under one line that names it (UX v7 p07)
@@ -535,12 +546,16 @@ const rt = (text, label, fn) => { const b = el("button", "rt", text); b.type = "
 // what acting on a headline is for, said as a purpose: "Reply rate" alone read as a topic
 const AIM = { "reply rate": "To raise reply rate", "meetings booked": "To book more meetings", "opportunities created": "To create more opportunities", "opportunity conversion": "To convert more opportunities" };
 const aim = k => AIM[k] || (k ? k[0].toUpperCase() + k.slice(1) : "");
-const FIT = { good: "Yes", partial: "Yes, through one team", poor: "Probably not" };
+const FIT0 = { good: "Yes", partial: "Yes, through one team", poor: "Probably not" }, FIT1 = { ...FIT0, partial: "Maybe" };   // Monaco's middle answer is about one sales team; any other seller's is about a product already in place
+let FIT = FIT0;
+const soldBy = r => r.seller && r.seller.host !== "monaco.com" ? r.seller.name : "";   // D-any-seller: the seller's name, when it isn't Monaco
+// the field above can be edited after the brief is made, so the brief's own question names its seller (S-layer-cake-headings, E-ft-tearsheet: the band says what it is about)
+const worth = r => soldBy(r) ? `Should ${soldBy(r)} sell to ${r.name || "them"}?` : "Worth selling to?";
 function take(r) {   // the answer and the read of the company, in the band; every part can be null, and older rows have neither
   const v = r.reading || {}, f = v.fit && FIT[v.fit.verdict] && v.fit.why ? v.fit : null; if (!f && !v.text) return null;
   const t = el("div", f && v.text ? "take" : "take alone");
-  if (f) { const a = add(el("section", "ans"), el("h2", null, "Worth selling to?"), el("p", null, FIT[f.verdict]), f.verdict === "poor" ? el("p", "do", "Put this time into another account first.") : null), b = add(el("div", "fit"), el("p", null, f.why)); t.dataset.fit = f.verdict;
-    if (f.quote) b.append(rt("See the quote", ` behind ${FIT[f.verdict].toLowerCase()}`, o => openNote("Worth selling to?", [clueList([f], r)], o)));
+  if (f) { const a = add(el("section", "ans"), el("h2", null, worth(r)), el("p", null, FIT[f.verdict]), f.verdict === "poor" ? el("p", "do", "Put this time into another account first.") : null), b = add(el("div", "fit"), el("p", null, f.why)); t.dataset.fit = f.verdict;
+    if (f.quote) b.append(rt("See the quote", ` behind ${FIT[f.verdict].toLowerCase()}`, o => openNote(worth(r), [clueList([f], r)], o)));
     t.append(a, b); }
   if (v.text) { const b = add(el("section", "view"), el("h2", null, "What seems to be going on"), el("p", null, v.text));
     if (v.other) b.append(rt("What else it could be", `, for ${r.name || "the company"} as a whole`, o => openNote("What else it could be", [add(el("section"), el("p", "say", v.other))], o)));
@@ -664,6 +679,8 @@ function readsPanel(r, cant) {
     cl.append(add(el("div", "rd"), el("h3", null, x.title), ch));
   });
   if (cl.children.length) s.append(cl);
+  if (!cs.length && r.reading && soldBy(r)) {   // D-any-seller: says why there is no way in, in the place the ways in would be (S-empty-state, P-empty-states); what stays open goes under the facts, in more()
+    s.append(el("p", "none why", r.reading.none === "customer" ? `${r.name || "This company"} already seems to be a customer of ${soldBy(r)}, so there is no new sale to open.` : `${r.reading.none === "unproven" ? `Public sources touch on the work ${soldBy(r)} helps with, but not clearly enough` : r.reading.none === "covered" ? `What ${r.name || "this company"} already uses seems to do the work ${soldBy(r)} helps with, and nothing public shows what that leaves open, so there is nothing solid enough` : `Nothing public shows ${r.name || "this company"} doing the work ${soldBy(r)} helps with, so there is nothing solid enough`} to suggest a specific way in.${r.fields.some(f => !gap(f) && !STRIP.includes(f.key)) ? " The facts are below." : ""}`)); return s; }   // only where facts do follow: some lookups confirm none
   if (!cs.length) s.append(add(el("p", "none"), cant ? "Nothing to act on yet. These are still open:" : "Nothing to act on yet."));   // S-empty-state: what is missing stands where the conclusions would
   if (!cs.length && cant) s.append(cant);
   return s;
@@ -736,7 +753,7 @@ function fold(hd = $("out").querySelector(".hd"), ws = $("out").querySelector(".
 }
 PHONE.addEventListener("change", () => fold());
 function render(r) {
-  const o = $("out"), done = !!r.reads; READY = done && !r.conclusions_pending ? r : null;   // D-csv: only a finished brief can be downloaded
+  const o = $("out"), done = !!r.reads; FIT = !r.seller || r.seller.host === "monaco.com" ? FIT0 : FIT1; READY = done && !r.conclusions_pending ? r : null;   // D-csv: only a finished brief can be downloaded
   const now = r.looked_up_at ? new Date(r.looked_up_at * 1000) : new Date(); LOOKED = Math.floor(now / 864e5) * 864e5;
   const monthsAgo = d => d ? Math.max(0, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth() - (now.getDate() < d.getDate() ? 1 : 0)) : null;
   const S = {}; HOSTN = {}; (r.sources || []).forEach(x => { S[x.url] = x; const h = x.domain || hostOf(x.url); HOSTN[h] = (HOSTN[h] || 0) + 1; });
@@ -752,7 +769,7 @@ function render(r) {
   SHOWN = {}; const byKey = {}; r.fields.forEach(f => { byKey[f.key] = { f, box: fieldBox(f, S, C, monthsAgo, done) }; });
   AGES = {}; { const rd = byKey.round_date && byKey.round_date.f, m = rd && rd.state === "checked" ? monthsAgo(pdate((DATE.exec(String((rd.value || {}).value || "")) || [])[0])) : null; if (m != null) AGES.round_date = `${pl(m, "month")} ago`; }
   let host = r.website || ""; try { host = new URL(r.website).hostname.replace(/^www\./, ""); } catch {}
-  BRIEF = host;
+  BRIEF = host; SOLD = (r.seller || {}).host || "monaco.com"; patience(SOLD);
   const hd = add(el("div", "hd"), el("h1", null, r.name || ""), el("span", "d", host));
   const strip = el("div", "strip"); const inStrip = k => byKey[k] && !(done && (gap(byKey[k].f) || byKey[k].f.state === "failed")); STRIP.filter(inStrip).forEach(k => strip.append(byKey[k].box));   // E-ft-tearsheet header strip
   if (done) {   // the key to the card marks, counted, as approved layout 2 does; then the lookup time
@@ -903,6 +920,7 @@ document.addEventListener("focusout", e => { if (tipFor && e.target === tipFor) 
 const pub = c => web(c.board) || web(c.url);   // a job board goes by its public address, as on the page
 function csvRows(r) {
   const out = [], put = (section, item, value, status, source, quote) => out.push([r.name || "", BRIEF, section, item, value, status, source, quote].map(x => x ?? ""));
+  put("Summary", "Seller", r.seller ? r.seller.name : "Monaco");
   const v = r.reading || {}, fit = v.fit && FIT[v.fit.verdict] && v.fit.why ? v.fit : null;
   if (fit) { put("Summary", "Worth selling to?", FIT[fit.verdict]); put("Summary", "Why", fit.why, "", web(fit.url), fit.quote); }
   if (v.text) put("Summary", "What seems to be going on", v.text);
@@ -944,16 +962,17 @@ async function poll(id) {
 const clearErr = () => { $("out").querySelectorAll(".err,.kept").forEach(x => x.remove()); if (!timer) $("out").classList.remove("stale"); };
 $("u").addEventListener("input", clearErr);
 // UX v6 p04: an empty submit only raised the browser's bubble, which vanishes and left no message on the page; say it in the page
-$("u").addEventListener("invalid", e => { e.preventDefault(); clearErr(); const m = el("p", "err", "Type a company's website first, like ramp.com.");
+$("u").addEventListener("invalid", e => { e.preventDefault(); clearErr(); const m = el("p", "err", "Type the website of the company being sold to, like ramp.com.");
   m.setAttribute("role", "alert"); $("out").prepend(m); $("u").focus(); });
-$("u").addEventListener("input", () => { if (BRIEF && $("u").value.trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "") === BRIEF) $("out").classList.remove("stale"); });   // back to the brief's own website: it is current again
+const same = () => { if (BRIEF && bare($("u").value) === BRIEF && seller() === SOLD) $("out").classList.remove("stale"); };
+$("u").addEventListener("input", same); if ($("s")) { $("s").addEventListener("input", clearErr); $("s").addEventListener("input", same); }   // back to the brief's own website: it is current again
 $("f").onsubmit = async e => {
-  started = Date.now();
+  started = Date.now(); patience(seller());
   e.preventDefault(); clearTimeout(timer); tickOff(); busy("Looking up"); LANDED = new Set();
   const o = $("out"); o.querySelectorAll(".err,.kept").forEach(x => x.remove());
   if (o.firstChild) { o.classList.add("stale"); o.setAttribute("aria-busy", "true"); }   // the brief on screen stays until the new one starts rendering
   tickOn();
-  const g = await getJSON(API + "/try/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ website: $("u").value }) });
+  const g = await getJSON(API + "/try/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ website: $("u").value, seller: $("s") ? $("s").value.trim() : "" }) });
   if (!g.j) return stop(g.msg || LOST);
   history.replaceState(null, "", "?a=" + g.j.account_id);   // the brief has its own link, so it can be shared or reopened
   poll(g.j.account_id);
@@ -961,6 +980,6 @@ $("f").onsubmit = async e => {
 { const a = new URLSearchParams(location.search).get("a");
   if (a && /^acc_[0-9a-f]{6,20}$/.test(a)) { started = Date.now(); busy("Loading"); tickOn(true);
     getJSON(API + "/try/" + a).then(g => { if (g.missing) return stop("This brief isn't saved here any more. Type the website to look it up again.");   // runs-v14 finding 20
-      if (g.j && g.j.website) $("u").value = g.j.website.replace(/^https?:\/\//, ""); poll(a); }); }
+      if (g.j && g.j.website) $("u").value = g.j.website.replace(/^https?:\/\//, ""); if ($("s") && g.j && g.j.seller) $("s").value = g.j.seller.host; poll(a); }); }
   else { if (a) stop("This link isn't a saved brief. Type a website to look one up."); $("u").focus(); } }   // a shared brief is opened to read: no focus in the field, so a phone keeps its keyboard down
 </script></body></html>
