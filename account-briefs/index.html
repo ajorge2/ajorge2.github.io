@@ -337,6 +337,8 @@ const seller = () => bare($("s").value), patience = h => { if (!window.TRY_TIMEO
 let SOLD = "monaco.com";   // the seller of the brief on screen
 const LOST = "Lost the connection to the demo. Try again in a moment.";
 const WHY = c => c.check_error ? "the source check didn't finish" : !c.read ? "the cited page wouldn't open" : !c.on_page ? "the quote isn't on its cited page" : !c.mentions_company ? "the cited page doesn't name the company" : c.guard_ok === false ? (c.guard_why || "the quote doesn't say this") : "the quote doesn't say this";
+const PLAIN = (c, who) => ({ check_error: "we couldn\u2019t finish checking this page", unread: "the page wouldn\u2019t open", not_on_page: "we opened the page, but the words this came from aren\u2019t there", no_mention: `the page doesn\u2019t name ${who}` })[CODE(c)]
+  || ({ "the quote, its page and its link don't state the date": "the page mentions it but gives no date", "the value has no date": "no date was given", "the quote doesn't state the amount": "the page mentions it but not the amount", "the quote doesn't state the round": "the page mentions it but doesn\u2019t name the round", "the quote doesn't explain the value": "the page doesn\u2019t say this clearly" })[c.guard_why] || c.guard_why || "the page doesn\u2019t say this";   // D-how-sure: WHY in a rep's words
 const CODE = c => c.check_error ? "check_error" : !c.read ? "unread" : !c.on_page ? "not_on_page" : !c.mentions_company ? "no_mention" : "not_support";
 const RANK = c => c.check_error ? 3 : c.on_page ? 2 : c.read ? 1 : 0;
 const worst = cs => cs.filter(c => !c.supports).sort((a, b) => RANK(b) - RANK(a))[0];
@@ -392,7 +394,7 @@ function markLink(c, S, f) {   // UX v6 p02: "Source checked" opens the quote it
   a.setAttribute("aria-haspopup", "dialog"); a.setAttribute("aria-label", `${srcName(c.url, c.domain)}, source checked for ${f.label} ${f.field}, show the quote`); return a; }   // critic 20261214-183702: the source host replaces the dot (V-TYPE-029, E-owid-table)
 const DEF = { inf: "Inference: a guess drawn from the checked facts above.",
   ok: "Source checked: the quote is on its cited page and backs this value.",
-  fl: "Not confirmed: no quote on a page that opened backs this value, so the page leaves it out. The Check log lists it with its reason.",
+  fl: "Not confirmed: no quote on a page that opened backs this value, so the page leaves it out. \u201cHow sure is this?\u201d gives the reason.",
   nf: "Not found: no page gave a value for this field.", st: "Stopped: this field didn't finish before the lookup stopped.", nx: "Couldn't finish: the lookup for this field failed. Run it again.",
   cf: "Conflict: two checked pages give different values.",
   Strong: "Strong evidence: two or more checked facts, each backed by two or more pages.",
@@ -714,32 +716,27 @@ function cohort(r, byKey) {   // runs-v14 findings 8 / 10 / 30: each comparison 
   }
   return out;
 }
-function openLog(r, n, now, opener) {   // the brief's metadata, one action away (O-andrew-meta-behind-control)
-  const L = r.log, body = $("dwb"); $("dwh").textContent = "Check log"; body.replaceChildren();
-  const states = [["ok", "●", "Source checked"], ["fl", "", "Not confirmed"], ["cf", "", "Conflict"], ["nf", "", "Not found"], ["nx", "", "Couldn't finish"]].filter(([k]) => n[k]);
-  const s1 = add(el("section"), el("h3", null, "Cards")), u1 = el("ul", "lgl");
-  states.forEach(([k, m, w]) => u1.append(add(el("li"), el("span", null, `${m ? m + " " : ""}${w}`), el("b", null, String(n[k])))));
-  s1.append(u1); body.append(s1);
-  if (L) { const s2 = add(el("section"), el("h3", null, pl(L.quotes, "quote") + " checked")), u2 = el("ul", "lgl");
-    for (const [k, v] of [["Found verbatim on their page", `${L.on_page} of ${L.quotes}`], ["Support the value", `${L.supports} of ${L.quotes}`],
-      ["Source checked fields with one source", `${L.single_source} of ${L.checked_fields}`]]) u2.append(add(el("li"), el("span", null, k), el("b", null, v)));
-    s2.append(u2); body.append(s2); }
-  for (const [key, c] of Object.entries(r.cohort || {})) {   // runs-v14 finding 30: cohort tallies are check metadata
-    const pop = c.note && c.note.includes(String(c.n)) ? c.note.split(",")[0] : `${c.n} companies`;
-    const sc = add(el("section"), el("h3", null, `${c.name} cohort: ${c.states.checked || 0} of ${pop} checked`)), uc = el("ul", "lgl");
-    Object.entries(c.checked).forEach(([n, k]) => uc.append(add(el("li"), el("span", null, n), el("b", null, String(k)))));
-    const me = document.querySelector(`#coh-${key} .one`); if (me) sc.append(el("p", "nt", me.closest("[data-mine]") ? `${r.name || "This account"}\u2019s group: ${me.textContent.replace(": ", ", ")}` : me.textContent)); sc.append(uc); body.append(sc); }
-  // Andrew 2026-12-14: values no source backs are off the page; they are kept here, each with the reason, so nothing is hidden
-  const left = r.fields.filter(f => f.state === "unconfirmed" && (f.value || {}).value != null);
-  if (left.length) { const sl = add(el("section"), el("h3", null, "Left off the page")), ul = el("ul", "lft");
-    left.forEach(f => { const v = f.value, cs = v.citations || [], bad = worst(cs), li = el("li");
-      li.dataset.left = f.key; const pt = partOf(f), bit = pt && (pt === "date" ? DATE : MONEY).exec(String(v.value));
-      li.append(el("b", null, `${f.field}: `), bit ? `${bit[0]}, ${partWord(f)}. ` : `${shownVal(v)}. `);
-      if (bad) { const a = el("a", null, srcName(bad.url, bad.domain)); a.href = bad.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, `: ${WHY(bad)}.`); }
-      else li.append("No source found.");
-      ul.append(li); });
-    sl.append(ul); body.append(sl); }
-  body.append(el("p", "nt", `Looked up ${now.toISOString().slice(0, 16).replace("T", " ")} UTC.`));
+function openLog(r, n, now, opener) {   // D-how-sure (Andrew 2026-12-28: the old tallies "feel like trivia"): what a rep can rely on here, what was found but not confirmed and why, and what was looked for and not found
+  const body = $("dwb"), F = r.fields, who = r.name || "this company"; $("dwh").textContent = "How sure is this?"; body.replaceChildren();
+  const sec = (h, ...k) => body.append(add(el("section"), el("h3", null, h), ...k));
+  const src = c => { const a = el("a", null, srcName(c.url, c.domain)); a.href = c.url; a.target = "_blank"; a.rel = "noopener"; return a; };
+  const list = xs => { const ul = el("ul", "lft"); xs.forEach(k => ul.append(add(el("li"), ...k))); return ul; };
+  const cf = r.conflicts || [], split = new Set(cf.map(c => c.field)), ok = F.filter(f => f.state === "checked" && !split.has(f.key)), lab = f => el("span", "k", `${f.field}: `);
+  const val = f => f.key === "amount" ? money(f.value.value) : /^(roles|sales_hires)$/.test(f.key) ? shownVal(f.value).replace(/: /g, " ").replace(/; /g, ", ") : shownVal(f.value);
+  // critic 2026-12-28: quiet label, then the value, then its source or reason (P-deemphasize-labels, V-TYPE-029, W-BOLD-LEADIN-LIST, V-EMP-01; E-ft-tearsheet)
+  body.append(add(el("section"), el("p", "say", `We looked for ${pl(F.length, "fact")} about ${who} and confirmed ${ok.length}. Confirmed means we opened the source and found words there that back the fact up.`)));
+  const said = c => add(el("div", "nt"), src(c), ` says \u201c${String(c.quote || "").trim()}\u201d`);   // both sides, so the rep can judge; a disputed fact isn't counted as confirmed
+  const odd = cf.map(c => [c, F.find(f => f.key === c.field)]).filter(x => x[1]); if (odd.length) sec("Sources disagree", list(odd.map(([c, f]) => [lab(f), val(f), ...[...c.for.slice(0, 1), ...c.against.slice(0, 2)].map(said)])));
+  const left = F.filter(f => f.state === "unconfirmed" && (f.value || {}).value != null);
+  if (left.length) { sec("Found, but not confirmed", list(left.map(f => { const v = f.value, bad = worst(v.citations || []), pt = partOf(f), bit = pt && (pt === "date" ? DATE : MONEY).exec(String(v.value));
+      return [lab(f), bit ? bit[0] : val(f), add(el("div", "nt"), ...(bad ? [src(bad), `: ${PLAIN(bad, who)}.`] : ["The lookup gave no source for it."]))]; })));
+    [...body.querySelectorAll("section:last-child li")].forEach((li, i) => { li.dataset.left = left[i].key; li.dataset.reason = (b => b ? CODE(b) : "no_source")(worst((left[i].value || {}).citations || [])); }); }
+  const one = ok.filter(f => f.single_source).map(f => [f, (f.value.citations || []).find(c => c.supports)]).filter(x => x[1]);
+  if (one.length) sec("Confirmed by one source only", list(one.map(([f, c]) => [lab(f), val(f), " ", add(el("small", null, "from\u00a0"), src(c))])));
+  const none = F.filter(f => f.state === "not_found" || f.state === "unconfirmed" && (f.value || {}).value == null).map(f => f.field), stop = F.filter(f => f.state === "failed").map(f => f.field);
+  if (none.length) sec("Looked for, not found", el("p", "nt", none.join(", ") + "."));
+  if (stop.length) sec("Didn\u2019t finish", el("p", "nt", stop.join(", ") + "."));
+  body.append(add(el("section"), el("p", "nt", `Looked up ${now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`)));
   dwShow(opener);
 }
 function dwShow(opener) { if (!$("dw").open) { dwFrom = opener; $("dw").showModal(); } $("dwh").focus({ preventScroll: true }); $("dw").querySelector(".in").scrollTop = 0; }   // a link inside the open drawer swaps its content and keeps the return point
@@ -776,8 +773,8 @@ function render(r) {
     const t = el("span", "t"), n = {}; r.fields.forEach(f => { const k = C[f.key] && f.state === "checked" ? "cf" : (STATE[f.state] || STATE.not_found)[0]; n[k] = (n[k] || 0) + 1; });
     // Andrew 2026-12-14: state counts, the check log and the lookup time are metadata, not data: one "Check log" control
     // in the header opens them in the shared drawer; nothing about the page itself sits on the surface
-    const n2 = n, lb = el("button", "lgb", "Check log"); lb.type = "button"; lb.dataset.log = "";
-    lb.setAttribute("aria-label", "Check log: card states, quote checks and lookup time"); lb.setAttribute("aria-haspopup", "dialog");
+    const n2 = n, lb = el("button", "lgb", "How sure is this?"); lb.type = "button"; lb.dataset.log = "";
+    lb.setAttribute("aria-haspopup", "dialog");
     lb.onclick = () => openLog(r, n2, now, lb); t.append(lb); hd.append(t); }
   if (done) { const t = take(r); if (t) hd.append(t); }
   if (strip.children.length) hd.append(strip);
